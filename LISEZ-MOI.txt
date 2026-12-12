@@ -1,0 +1,22 @@
+CYPHER BREAKDANCE - mise en ligne sur Netlify
+
+1. Sur un ordinateur, décompresse ce dossier.
+2. Va sur https://app.netlify.com/drop (crée un compte gratuit si besoin).
+3. Glisse le dossier "cypher-breakdance" entier dans la zone de dépôt.
+4. Netlify te donne une adresse en https. Tu peux la renommer dans les réglages du site.
+
+Sur chaque iPad, au wifi :
+1. Ouvre l'adresse dans Safari (pas en navigation privée).
+2. Touche Partager, puis "Sur l'écran d'accueil".
+3. Ouvre l'app depuis cette nouvelle icône : le téléchargement des vidéos démarre (environ 100 Mo).
+4. Attends le message "Prête hors ligne", puis crée le crew.
+Ensuite, l'app fonctionne sans wifi.
+
+Mise à jour : glisse le nouveau dossier sur la page "Deploys" du même site Netlify.
+Les tablettes récupèrent la nouvelle version au prochain lancement avec du wifi.
+
+Suivi centralisé (QR codes) :
+- Tablette du groupe : Carnet > "Envoyer au prof (QR code)". Les codes défilent tout seuls.
+- Tablette du prof : Espace prof > "Scanner un carnet", autoriser la caméra, viser l'écran.
+- Le lecteur de QR code se télécharge à la première utilisation : ouvre le scanner une fois au wifi.
+- Les carnets reçus sont dans Espace prof > "Ouvrir le suivi". Rien ne passe par Internet.

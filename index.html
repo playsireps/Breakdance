@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cypher Breakdance</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cypher">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Permanent+Marker&family=Archivo:wght@400;500;600;700;800&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Monde visuel : graffiti de nuit. Mur d'asphalte, couleurs de bombe de peinture, titres au marqueur.
+     Coque d'app : barre du crew en haut, écran au centre, gros onglets en bas (tout est à 1 touche). */
+  --carton:#15131b;
+  --paper:#221f2b;
+  --field:#2c2837;
+  --night:#0c0a10;
+  --ink:#f4f0e8;
+  --muted:#a59eb5;
+  --edge:#4a4459;
+  --line:#3a3546;
+  --onneon:#120f17;
+  --sel:#ffe14d;
+  --tape:#2fe0ff;
+  --hot:#ff3fa4;
+  --fam-toprock:#2fe0ff;
+  --fam-descente:#ff9142;
+  --fam-footwork:#7dff6a;
+  --fam-freeze:#b88cff;
+  --fam-sortie:#a59eb5;
+  --ok:#7dff6a;
+  --ok-soft:rgba(125,255,106,.13);
+  --hot-soft:rgba(255,63,164,.13);
+  --bronze:#d4894c;
+  --argent:#c9d0d8;
+  --or:#ffe14d;
+  --f-display:'Permanent Marker','Comic Sans MS',cursive;
+  --f-num:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+  --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-label:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;
+  --radius:14px;
+  --shadow:4px 4px 0 #000;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background-color:var(--carton);
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 34px),repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 2px,transparent 2px 68px);
+  color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.4;
+  -webkit-tap-highlight-color:transparent;
+}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+.ic{width:24px;height:24px;flex:none}
+
+/* Coque */
+.app{min-height:100%;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--night);color:var(--ink);border-bottom:2px solid var(--line)}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.logo b{font-family:var(--f-display);font-weight:400;font-size:26px;letter-spacing:.02em;color:var(--hot)}
+.logo b i{font-style:normal;color:var(--sel)}
+.logo span{font-family:var(--f-label);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.logo .dev{font-family:var(--f-body);font-size:12px;font-weight:500;color:var(--muted);opacity:.75;white-space:nowrap}
+@media (max-width:1000px){.logo .dev{display:none}}
+.crewchip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--edge);border-radius:999px;background:var(--paper);color:var(--ink);font-family:var(--f-label);font-weight:700;font-size:17px;text-transform:uppercase;cursor:pointer}
+.crewchip .dot{width:10px;height:10px;border-radius:50%;background:var(--hot)}
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:20px 16px 120px;display:flex;flex-direction:column;gap:20px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--night);border-top:3px solid var(--edge);padding-bottom:env(safe-area-inset-bottom)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:70px;padding:8px 4px;text-decoration:none;color:var(--muted);font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.03em}
+.tab .ic{width:28px;height:28px}
+.tab[aria-current="page"]{color:var(--sel);box-shadow:inset 0 4px 0 var(--sel)}
+.tab[aria-current="page"] .ic{color:var(--hot)}
+
+/* Typo */
+.eyebrow{font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.h1{font-family:var(--f-display);font-weight:400;color:var(--sel);font-size:clamp(30px,4.6vw,52px);line-height:1.05}
+.h2{font-family:var(--f-label);font-weight:700;font-size:24px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:10px}
+.lead{font-size:19px;max-width:62ch}
+.small{font-size:15px;color:var(--muted)}
+.tape{display:inline-block;align-self:flex-start;font-family:var(--f-display);font-weight:400;font-size:clamp(34px,4.6vw,50px);line-height:1.05;color:var(--tape);text-shadow:3px 3px 0 #000;transform:rotate(-2deg);padding:0 4px}
+.tape.hot{color:var(--hot)}
+.tape.green{color:var(--fam-footwork)}
+.tape.violet{color:var(--fam-freeze)}
+.pagehead{display:flex;flex-direction:column;gap:10px}
+.pagehead p{max-width:62ch}
+
+/* Boutons et puces */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 22px;border:3px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:var(--shadow);font-family:var(--f-label);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;cursor:pointer;text-align:center}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:var(--shadow)}
+.btn.primary{background:var(--tape);border-color:var(--tape);color:var(--onneon)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:var(--onneon)}
+.btn.big{min-height:72px;font-size:24px;padding:0 28px}
+.iconbtn{display:inline-grid;place-items:center;width:52px;height:52px;border:2px solid var(--edge);border-radius:10px;background:var(--paper);font-size:22px;font-weight:700;cursor:pointer}
+.iconbtn[disabled]{opacity:.3;cursor:not-allowed}
+.iconbtn.danger{color:var(--hot)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:50px;padding:0 18px;border:2px solid var(--edge);border-radius:999px;background:var(--paper);font-family:var(--f-label);font-weight:700;font-size:19px;text-decoration:none;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:var(--onneon)}
+.chip .ic{width:20px;height:20px;color:var(--ok)}
+.chip[aria-pressed="true"] .ic{color:#1b6b25}
+.fam-chip{border-left:10px solid var(--famc)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.actions.center{justify-content:center}
+.back{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;font-family:var(--f-label);font-weight:700;font-size:18px;text-transform:uppercase;text-decoration:none}
+
+/* Cartes et champs */
+.card{background:var(--paper);border:3px solid var(--edge);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:6px;border:0;padding:0;margin:0;min-width:0}
+.field label,.field legend,.label{font-family:var(--f-label);font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:0}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.grow{flex:1 1 260px}
+input[type="text"],textarea,select{width:100%;min-height:54px;padding:10px 14px;border:2px solid var(--edge);border-radius:10px;background:var(--field);font-size:19px}
+textarea{min-height:84px;resize:vertical}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 15px) 50%;background-size:7px 7px;background-repeat:no-repeat;padding-right:40px}
+.banner{border:3px solid var(--hot);background:var(--hot-soft);border-radius:12px;padding:12px 16px;font-weight:600}
+
+/* Accueil */
+.hero{display:flex;flex-direction:column;gap:14px;padding:6px 0 4px}
+.count8{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:560px}
+.count8 b{font-family:var(--f-num);font-weight:700;font-size:24px;text-align:center;padding:8px 0 6px;border:2px solid var(--edge);border-radius:8px;background:var(--paper);transition:background .08s}
+.count8 b.on{background:var(--hot);color:var(--onneon)}
+.count8 b.accent{background:var(--tape);color:var(--onneon)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-height:160px;padding:20px 76px 20px 20px;background:var(--paper);border:3px solid var(--accent);border-radius:var(--radius);box-shadow:5px 5px 0 #000;text-decoration:none;color:var(--ink)}
+.tile:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.tile::after{content:"";position:absolute;right:-18px;bottom:-18px;width:90px;height:90px;border-radius:50%;background:var(--accent);opacity:.12}
+.tile .tile-ic{position:absolute;right:22px;top:18px;z-index:1;color:var(--accent)}
+.tile .tile-ic .ic{width:36px;height:36px}
+.tile h2{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,3.2vw,34px);color:var(--accent)}
+.tile .stat{margin-top:auto;font-family:var(--f-label);font-weight:700;font-size:18px;text-transform:uppercase;color:var(--muted)}
+
+/* Défis */
+.families{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.fam{background:var(--paper);border:3px solid var(--edge);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.fam > header{background:var(--famc);color:var(--onneon);padding:12px 14px}
+.fam > header h2{font-family:var(--f-display);font-weight:400;font-size:24px}
+.fam > header p{font-family:var(--f-label);font-weight:600;font-size:17px;opacity:.95}
+.level-row{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 14px;border-top:2px solid var(--line);text-decoration:none;color:inherit}
+.level-row:first-of-type{border-top:0}
+.level-row.variant{padding-left:30px;background:linear-gradient(90deg,var(--line) 0 6px,transparent 6px)}
+.level-row.variant .name::before{content:"↳ ";color:var(--muted)}
+.level-row.locked{color:var(--muted)}
+.level-row.locked .badge{opacity:.4}
+.lockmini .ic{width:18px;height:18px;color:var(--hot)}
+.chip[aria-pressed="true"] .lockmini .ic{color:#b3125f}
+.locked-card{align-items:center;text-align:center;padding:28px 18px}
+.locked-card > .ic{width:48px;height:48px;color:var(--hot)}
+.b-perso{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding-top:10px;border-top:2px dashed var(--line)}
+.clipbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.clipbox video{width:220px;max-width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;border:2px solid var(--edge)}
+.level-row .txt{flex:1;display:flex;flex-direction:column}
+.level-row .name{font-weight:700;font-size:20px;line-height:1.15}
+.chore-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.chore-card{display:flex;align-items:center;gap:14px;padding:16px;min-height:84px;background:var(--paper);border:3px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow);text-decoration:none;color:var(--ink)}
+.chore-card .txt{flex:1;display:flex;flex-direction:column}
+.chore-card .name{font-weight:700;font-size:21px}
+.chore-card .meta{font-family:var(--f-label);font-weight:600;font-size:16px;text-transform:uppercase;color:var(--muted)}
+.chore-num{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--hot);color:var(--onneon);border:3px solid var(--edge);font-family:var(--f-display);font-size:24px;transform:rotate(-4deg)}
+.chore-num.big{width:72px;height:72px;font-size:34px}
+.chore-num.huge{width:120px;height:120px;font-size:58px}
+.chore-state{font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.chore-state.ok{color:var(--ok)}
+.chore-state .ic{width:18px;height:18px}
+.chip-ok{background:var(--ok-soft);border-color:var(--ok)}
+.schema{align-items:center}
+.fig{width:100%;max-width:440px;background:var(--field);border:2px solid var(--line);border-radius:10px}
+.fig-floor{stroke:var(--line);stroke-width:4;stroke-dasharray:10 6}
+.fig-body{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.fig-head{fill:var(--ink);stroke:none}
+.fig-dot{fill:var(--hot)}
+.fig-light{fill:none;stroke:var(--hot);stroke-width:3;stroke-dasharray:3 2}
+.legend{display:flex;align-items:center;gap:8px;font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase}
+.lg-dot,.lg-light{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--hot)}
+.lg-light{background:none;border:3px dashed var(--hot);margin-left:10px}
+.var-toggle{display:flex;align-items:center;gap:6px;width:100%;min-height:48px;padding:6px 14px 6px 30px;border:0;border-top:2px dashed var(--line);background:linear-gradient(90deg,var(--line) 0 6px,transparent 6px);font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;color:var(--muted);text-align:left;cursor:pointer}
+.vt-label{flex:1;min-width:0}
+.vt-label .ic{width:16px;height:16px;vertical-align:-2px}
+.var-toggle .chev{margin-left:auto;display:inline-flex;transition:transform .15s}
+.var-toggle .chev .ic{width:22px;height:22px}
+.var-toggle[aria-expanded="true"]{color:var(--ink)}
+.var-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:68px;padding:10px 16px;border:3px solid var(--edge);border-radius:12px;background:var(--paper);text-align:left;cursor:pointer}
+.mode b{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-label);font-size:21px;text-transform:uppercase}
+.mode b .ic{width:18px;height:18px;color:var(--hot)}
+.mode small{font-family:var(--f-label);font-weight:600;font-size:15px;text-transform:uppercase;color:var(--muted)}
+.mode[aria-pressed="true"]{background:var(--sel);color:var(--onneon)}
+.mode[aria-pressed="true"] small{color:var(--muted)}
+.bonus{display:block;margin-top:4px;font-family:var(--f-label);font-size:18px;color:var(--or)}
+.dcard{align-self:center;width:min(100%,460px);display:flex;flex-direction:column;gap:6px;padding:18px 20px;background:var(--or);color:var(--onneon);border:3px solid #000;border-radius:16px;box-shadow:6px 6px 0 #000;transform:rotate(-1.5deg);text-align:center}
+.dcard-k{font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.08em}
+.dcard b{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,3.6vw,36px);line-height:1.1}
+.dcard p{font-size:19px;font-weight:600}
+.dcard.flip{animation:flip .5s ease-out}
+@keyframes flip{from{transform:rotateY(90deg) rotate(-1.5deg)}to{transform:rotateY(0) rotate(-1.5deg)}}
+.jokers{display:flex;flex-direction:column;gap:8px}
+.joker-list{display:flex;flex-wrap:wrap;gap:10px}
+.joker{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:200px;flex:1 1 200px;padding:12px 14px;border:3px solid var(--edge);border-radius:12px;background:var(--field);box-shadow:3px 3px 0 var(--fam-freeze);text-align:left;cursor:pointer}
+.joker b{font-family:var(--f-label);font-size:20px;text-transform:uppercase;color:var(--fam-freeze)}
+.joker small{font-size:15px;color:var(--muted)}
+.joker[disabled]{opacity:.4;cursor:not-allowed}
+.tally{text-align:center;font-size:18px;color:var(--ink)}
+.expert{color:var(--hot);font-weight:700}
+.has-video{display:inline-flex;align-items:center;gap:3px;color:var(--hot)}
+.has-video .ic{width:14px;height:14px}
+.level-row .meta{font-family:var(--f-label);font-weight:600;font-size:16px;color:var(--muted);text-transform:uppercase}
+.badge{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:3px solid #000;font-family:var(--f-display);font-weight:400;font-size:19px;color:var(--onneon)}
+.badge.l1{background:var(--bronze)}
+.badge.l2{background:var(--argent)}
+.badge.l3{background:var(--or)}
+.badge.none{background:transparent;border-style:dashed;border-color:var(--line);color:var(--line)}
+.badge.big{width:72px;height:72px;font-size:30px}
+.badge.huge{width:130px;height:130px;font-size:58px;border-width:5px}
+.defi-head{display:flex;gap:16px;align-items:center}
+.defi-head .txt{display:flex;flex-direction:column;gap:4px}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{display:flex;align-items:center;justify-content:center;gap:10px;min-height:66px;padding:6px;border:3px solid var(--edge);border-radius:12px;background:var(--paper);font-family:var(--f-label);font-weight:700;font-size:21px;text-transform:uppercase;cursor:pointer}
+.step .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--field);border:2px solid var(--edge);font-family:var(--f-display);font-weight:400;font-size:17px}
+.step.done .n{background:var(--ok);color:var(--onneon)}
+.step[aria-current="step"]{background:var(--sel);color:var(--onneon)}
+.step[aria-current="step"] .n{background:var(--hot);color:var(--onneon);border-color:var(--onneon)}
+.model-empty{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:20px;border:3px dashed var(--edge);border-radius:var(--radius);background:repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 12px,transparent 12px 24px)}
+.model-empty .ic{width:56px;height:56px;margin:0 auto 8px}
+.crit-list{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:8px;font-size:19px;font-weight:600}
+.tip{background:var(--carton);border-radius:10px;padding:12px 14px}
+.tip b{font-family:var(--f-label);text-transform:uppercase;margin-right:6px}
+.safety{border-left:8px solid var(--hot);background:var(--hot-soft);border-radius:8px;padding:12px 14px}
+.safety b{font-family:var(--f-label);text-transform:uppercase;color:var(--hot);margin-right:6px}
+.role-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.role-list li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:2px solid var(--line);border-radius:10px}
+.role-list b{font-family:var(--f-label);font-size:19px;text-transform:uppercase}
+.filmzone{align-items:center;text-align:center;padding:28px 18px}
+.filmzone .btn{min-width:240px}
+.crits{display:flex;flex-direction:column;gap:10px}
+.crit{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 14px;border:3px solid var(--edge);border-radius:12px;background:var(--field);font-size:19px;font-weight:600;text-align:left;cursor:pointer}
+.crit .box{flex:none;display:grid;place-items:center;width:38px;height:38px;border:3px solid var(--edge);border-radius:8px;background:var(--field);color:var(--onneon)}
+.crit[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok)}
+.crit[aria-pressed="true"] .box{background:var(--ok);border-color:var(--ok)}
+.done-banner{display:flex;align-items:center;gap:12px;background:var(--ok-soft);border:3px solid var(--ok);border-radius:12px;padding:12px 14px;font-weight:600}
+.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.notes li{border-left:5px solid var(--line);padding:4px 10px}
+.notes .when{font-family:var(--f-label);font-weight:700;font-size:15px;text-transform:uppercase;color:var(--muted)}
+
+/* Lecteur vidéo */
+.viewers{display:grid;grid-template-columns:1fr;gap:12px}
+.viewers.two{grid-template-columns:1fr 1fr}
+.viewers figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.viewers video{width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:10px;border:3px solid var(--edge)}
+.viewers figcaption{font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;color:var(--muted)}
+.scrub{width:100%;height:44px;accent-color:var(--hot)}
+video.mirror{transform:scaleX(-1)}
+.transport{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* Passage */
+.timeline{display:flex;height:34px;border:3px solid var(--edge);border-radius:8px;overflow:hidden;background:var(--field)}
+.timeline span{flex:var(--n) 1 0;background:var(--famc);border-right:3px solid var(--night);position:relative}
+.timeline span:last-child{border-right:0}
+.timeline span i{position:absolute;inset:0;display:grid;place-items:center;color:var(--onneon);font-family:var(--f-label);font-weight:700;font-style:normal;font-size:15px;text-transform:uppercase;overflow:hidden;white-space:nowrap}
+.summary{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:19px}
+.summary b{font-variant-numeric:tabular-nums}
+.bpm{display:inline-flex;align-items:center;gap:6px}
+.bpm .iconbtn{width:44px;height:44px}
+.bpm span{font-family:var(--f-label);font-weight:700;font-size:19px;min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
+.blocks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:bloc}
+.block{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;padding:12px;background:var(--paper);border:3px solid var(--edge);border-left:16px solid var(--famc);border-radius:12px}
+.block .b-tag{display:flex;flex-direction:column;gap:2px}
+.block .b-tag b{font-family:var(--f-label);font-weight:700;font-size:19px;text-transform:uppercase}
+.block .b-tag small{font-family:var(--f-label);font-weight:600;font-size:15px;color:var(--muted);text-transform:uppercase;font-variant-numeric:tabular-nums}
+.block .b-main{display:flex;flex-wrap:wrap;gap:8px}
+.block .b-main select{flex:1 1 200px}
+.block .b-ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.counter{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--edge);border-radius:12px;padding:2px;background:var(--field)}
+.counter .iconbtn{border:0;width:46px;height:46px}
+.counter span{min-width:52px;text-align:center;font-family:var(--f-label);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+.checklist ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+
+/* Battle */
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;background:var(--night);color:var(--ink);border:3px solid var(--edge);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.side{font-family:var(--f-display);font-weight:400;font-size:clamp(20px,3.2vw,36px);text-align:center;padding:14px 8px;border:3px solid transparent;border-radius:12px;overflow-wrap:anywhere}
+.side.active{border-color:var(--hot);background:#2a1d29}
+.vs{font-family:var(--f-display);font-size:24px;color:var(--hot)}
+.turninfo{text-align:center;font-size:20px}
+.turninfo b{font-family:var(--f-label);text-transform:uppercase;font-size:22px}
+.timer{font-family:var(--f-num);font-weight:700;font-size:clamp(84px,15vw,170px);line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.timer.warn{color:var(--hot)}
+.timer.over{animation:flash .5s steps(2) 4}
+@keyframes flash{50%{color:var(--onneon);background:var(--hot)}}
+.judge-crit{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.judge-crit li{padding:10px 12px;border:2px solid var(--line);border-radius:10px}
+.judge-crit b{display:block;font-family:var(--f-label);font-size:19px;text-transform:uppercase}
+.votes{display:flex;flex-direction:column;gap:10px}
+.judge-row{display:grid;grid-template-columns:110px 1fr 1fr;gap:10px;align-items:center}
+.judge-row .jl{font-family:var(--f-label);font-weight:700;font-size:20px;text-transform:uppercase}
+.vote{min-height:64px;border:3px solid var(--edge);border-radius:12px;background:var(--field);font-family:var(--f-label);font-weight:700;font-size:21px;cursor:pointer;overflow-wrap:anywhere;padding:6px}
+.vote[aria-pressed="true"]{background:var(--hot);color:var(--onneon)}
+.result{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,4vw,40px);text-align:center;padding:14px;background:var(--or);color:var(--onneon);border:3px solid #000;border-radius:12px}
+
+/* Carnet */
+.crewname{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,3.4vw,36px)}
+.members{display:flex;flex-wrap:wrap;gap:8px}
+.member{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:0 6px 0 16px;border:2px solid var(--edge);border-radius:999px;background:var(--field);font-weight:700}
+.member button{width:40px;height:40px;border:0;background:none;color:var(--hot);font-size:20px;font-weight:700;cursor:pointer;border-radius:50%}
+.addline{display:flex;gap:8px}
+.addline input{flex:1}
+.prog{width:100%;border-collapse:collapse}
+.prog th{font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;color:var(--muted);text-align:center;padding:6px 4px}
+.prog th:first-child{text-align:left}
+.prog td{padding:6px 4px;text-align:center;border-top:2px solid var(--line)}
+.prog td:first-child{text-align:left;font-weight:700}
+.prog .badge{width:40px;height:40px;font-size:16px;margin:0 auto}
+.prog-wrap{overflow-x:auto}
+.moods{display:flex;flex-wrap:wrap;gap:8px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:86px;min-height:80px;padding:8px;border:2px solid var(--edge);border-radius:12px;background:var(--field);font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;cursor:pointer}
+.mood span{font-size:30px;line-height:1}
+.mood[aria-pressed="true"]{background:var(--sel);color:var(--onneon)}
+.entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.entries li{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--field)}
+.entries .when{font-family:var(--f-label);font-weight:700;font-size:16px;text-transform:uppercase;color:var(--muted)}
+.empty-note{color:var(--muted);font-style:italic}
+
+/* Fenêtres */
+.modal-back{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}
+.modal{width:100%;max-width:560px;max-height:90vh;overflow:auto}
+.celebrate{align-items:center;text-align:center}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.toast{position:fixed;left:50%;bottom:96px;z-index:60;transform:translateX(-50%);background:var(--sel);color:var(--onneon);box-shadow:3px 3px 0 var(--hot);padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:3px 3px 0 var(--hot)}
+
+@media (max-width:980px){
+  .families{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){
+  .split,.grid2{grid-template-columns:1fr}
+  .block{grid-template-columns:1fr;border-left-width:12px}
+  .block .b-ctrl{justify-content:flex-start}
+  .judge-crit{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  body{font-size:17px}
+  .tiles,.families{grid-template-columns:1fr}
+  .tile{min-height:130px}
+  .viewers.two{grid-template-columns:1fr}
+  .step{flex-direction:column;gap:2px;font-size:15px;min-height:72px}
+  .tab{font-size:13px}
+  .logo span{display:none}
+  .judge-row{grid-template-columns:1fr 1fr}
+  .judge-row .jl{grid-column:1 / -1}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+::placeholder{color:var(--muted);opacity:1}
+/* ===== Style « Minimal » : blanc, noir, une seule couleur d'accent, traits fins, aucun effet ===== */
+body.minimal{
+  --carton:#f6f5f2;--paper:#ffffff;--field:#f6f5f2;--night:#111111;--ink:#111111;--muted:#6f6c66;
+  --edge:#dcd9d2;--line:#e9e7e2;--onneon:#ffffff;--sel:#111111;--tape:#111111;--hot:#ff5a1f;
+  --fam-toprock:#3b6ef5;--fam-descente:#d97706;--fam-footwork:#12a150;--fam-freeze:#8b5cf6;--fam-sortie:#8a877f;
+  --ok:#12a150;--ok-soft:#e9f7ef;--hot-soft:#fff0e9;--bronze:#d9a273;--argent:#d3d7dc;--or:#f2c94c;
+  --f-display:'Archivo',system-ui,sans-serif;--f-num:'Archivo',system-ui,sans-serif;
+  --f-body:'Archivo',system-ui,sans-serif;--f-label:'Archivo Narrow','Archivo',system-ui,sans-serif;
+  --radius:12px;--shadow:none;
+  color-scheme:light;background-image:none;font-size:17px;
+}
+body.minimal .card,body.minimal .fam,body.minimal .chore-card,body.minimal .block,body.minimal .crit,body.minimal .step,
+body.minimal .mode,body.minimal .joker,body.minimal .vote,body.minimal .counter,body.minimal .timeline,body.minimal .tile,
+body.minimal .btn,body.minimal .banner,body.minimal .count8 b,body.minimal .viewers video,body.minimal .model-empty,
+body.minimal .scoreboard,body.minimal .dcard,body.minimal .result,body.minimal .done-banner{border-width:1px;box-shadow:none}
+body.minimal .chip,body.minimal .iconbtn,body.minimal .member,body.minimal .mood,body.minimal input[type="text"],
+body.minimal textarea,body.minimal select,body.minimal .crit .box,body.minimal .step .n,body.minimal .role-list li,
+body.minimal .entries li,body.minimal .judge-crit li,body.minimal .clipbox video{border-width:1px}
+body.minimal .btn:active,body.minimal .tile:active{transform:scale(.98);box-shadow:none}
+body.minimal .btn{font-weight:600;letter-spacing:.01em}
+body.minimal .topbar{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+body.minimal .logo b{font-weight:800;letter-spacing:-.02em;color:var(--ink);font-size:22px}
+body.minimal .logo b i{color:var(--hot)}
+body.minimal .tabs{background:#fff;border-top:1px solid var(--line)}
+body.minimal .tab{color:var(--muted)}
+body.minimal .tab[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--hot)}
+body.minimal .tab[aria-current="page"] .ic{color:var(--ink)}
+body.minimal .tape,body.minimal .tape.hot,body.minimal .tape.green,body.minimal .tape.violet{color:var(--ink);text-shadow:none;transform:none;font-weight:800;letter-spacing:-.03em;font-size:clamp(30px,4vw,44px);padding:0}
+body.minimal .h1{color:var(--ink);font-weight:800;letter-spacing:-.03em}
+body.minimal .h2{font-weight:700;letter-spacing:.01em}
+body.minimal .tile{border-color:var(--edge);min-height:150px}
+body.minimal .tile::after{display:none}
+body.minimal .tile h2{color:var(--ink);font-weight:800;letter-spacing:-.02em}
+body.minimal .tile .tile-ic{width:44px;height:44px;border-radius:50%;background:var(--field);display:grid;place-items:center;right:18px;top:18px}
+body.minimal .tile .tile-ic .ic{width:24px;height:24px}
+body.minimal .fam > header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);box-shadow:inset 5px 0 0 var(--famc)}
+body.minimal .fam > header h2{font-weight:800;letter-spacing:-.02em}
+body.minimal .fam > header p{color:var(--muted)}
+body.minimal .badge{border:0;color:#111;font-weight:800}
+body.minimal .badge.none{border:1px dashed var(--edge)}
+body.minimal .chip[aria-pressed="true"] .ic{color:#7fe0b6}
+body.minimal .chip[aria-pressed="true"] .lockmini .ic{color:#ff9a7f}
+body.minimal .mode[aria-pressed="true"] small{color:#bdb9b0}
+body.minimal .count8 b{font-weight:700}
+body.minimal .scoreboard{background:#111;color:#fff;border:0}
+body.minimal .side.active{background:#222}
+body.minimal .dcard{background:#111;color:#fff;border:0;transform:none}
+body.minimal .dcard .dcard-k{color:var(--hot)}
+body.minimal .dcard b{font-weight:800}
+body.minimal .result{background:#111;color:#fff;border:0;font-weight:800}
+body.minimal .timer{font-weight:800;letter-spacing:-.03em}
+body.minimal .toast{box-shadow:none}
+body.minimal .joker{box-shadow:none;border-color:var(--edge)}
+body.minimal .joker b{color:var(--ink)}
+body.minimal .bonus{color:var(--or)}
+body.minimal .chore-num{border:0;transform:none;font-weight:800}
+body.minimal .crewname{font-weight:800;letter-spacing:-.02em}
+body.minimal .side,body.minimal .vs{font-weight:800}
+.vid-note{font-family:var(--f-label);font-weight:600;font-size:15px;color:var(--muted)}
+.vid-err{color:var(--hot)}
+.dlbar{height:12px;border-radius:999px;background:var(--field);overflow:hidden;border:1px solid var(--edge)}
+.dlbar span{display:block;height:100%;background:var(--ok);transition:width .3s}
+.off-ok{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ok)}
+body.gate .tabs{display:none}
+body.gate main{padding-bottom:40px}
+.slot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.crewchip.prof{text-decoration:none;color:var(--sel)}
+.crewchip.prof .ic,.lockbtn .ic{width:18px;height:18px}
+.themebtn{padding:0 12px}
+.themebtn .ic{width:22px;height:22px}
+.gate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.gate-btn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:118px;padding:20px;background:var(--paper);border:3px solid var(--tape);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--ink);cursor:pointer;text-align:left}
+.gate-btn b{font-family:var(--f-display);font-weight:400;font-size:clamp(34px,4.6vw,48px);color:var(--tape);line-height:1}
+.gate-btn small{font-family:var(--f-label);font-weight:600;font-size:16px;text-transform:uppercase;color:var(--muted)}
+.gate-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+.kp{max-width:380px;align-items:stretch}
+.kp-dots{display:flex;justify-content:center;gap:14px;padding:6px 0}
+.kp-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--edge)}
+.kp-dot.on{background:var(--sel);border-color:var(--sel)}
+.kp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kp-key{min-height:68px;border:2px solid var(--edge);border-radius:14px;background:var(--field);color:var(--ink);font-family:var(--f-num);font-weight:700;font-size:30px;cursor:pointer}
+.kp-key.ok{background:var(--tape);border-color:var(--tape);color:var(--onneon);font-size:24px}
+.kp-key:active{transform:scale(.96)}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.prof-row{flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.prof-row > span:first-child{min-width:160px}
+body.minimal .gate-btn{border:1px solid var(--edge);box-shadow:none}
+body.minimal .gate-btn b{color:var(--ink);font-weight:800}
+.res-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-bottom:2px dashed var(--line);text-decoration:none;color:inherit;background:var(--field)}
+.res-row .txt{flex:1;display:flex;flex-direction:column}
+.res-row .name{font-weight:700;font-size:18px;line-height:1.15}
+.res-k{font-family:var(--f-label);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--famc)}
+.res-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--famc, var(--tape));color:var(--onneon)}
+.res-ic .ic{width:18px;height:18px}
+.res-ic.big{width:72px;height:72px;background:var(--tape)}
+.res-ic.big .ic{width:32px;height:32px}
+body.minimal .res-ic{color:#fff}
+.ver{text-align:center;margin-top:8px}
+.credit{margin:28px 0 8px;text-align:center;font-size:14px;color:var(--muted)}
+.credit b{color:var(--ink);letter-spacing:.04em}
+.credit a{color:inherit;font-weight:600}
+.about{text-align:center}
+.about-name{font-family:var(--f-display);font-size:clamp(34px,6vw,56px);line-height:1;margin:6px 0 14px;letter-spacing:.02em}
+.about-list{margin:0 0 12px;padding-left:20px;display:grid;gap:8px}
+.qrbox{align-items:center;text-align:center;max-width:600px}
+.qr{width:min(100%,460px,52vh);height:auto;image-rendering:pixelated;background:#fff;border-radius:8px}
+.qr-count{font-family:var(--f-num);font-weight:700;font-size:22px}
+.scanbox{max-width:640px}
+.scanview{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden}
+.scanview video{width:100%;height:100%;object-fit:cover}
+.scanframe{position:absolute;inset:12%;border:4px solid var(--sel);border-radius:16px;pointer-events:none}
+.scan-status{font-weight:600;min-height:2.8em}
+.hub .tip b{display:inline;text-transform:none;font-family:var(--f-body)}
+details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.more summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:'▸';color:var(--muted)}
+details.more[open] summary::before{content:'▾'}
+details.more h3{font-size:17px;margin:14px 0 6px}
+details.manage summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:4px;min-height:48px}
+details.manage summary::-webkit-details-marker{display:none}
+details.manage summary .h2::after{content:' ▸';color:var(--muted)}
+details.manage[open] summary .h2::after{content:' ▾'}
+.subcard{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.h3{font-size:19px;font-weight:700}
+.stylebox{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+.chip-ok{color:var(--ink)}
+.credit-foot{display:none;margin:0;padding:4px 16px 96px;text-align:center;font-size:12px;color:var(--muted);opacity:.75}
+@media (max-width:1000px){.credit-foot{display:block}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="logo" href="#accueil" aria-label="Accueil Cypher"><b>CYPH<i>E</i>R</b><span>Breakdance · EPS</span><small class="dev">Développée par Mr.GUERINEAU</small></a>
+    <div id="crewSlot"></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <p class="credit-foot">Développée par Mr.GUERINEAU</p>
+  <nav class="tabs" aria-label="Espaces">
+    <a class="tab" href="#accueil" data-tab="accueil"></a>
+    <a class="tab" href="#defis" data-tab="defis"></a>
+    <a class="tab" href="#passage" data-tab="passage"></a>
+    <a class="tab" href="#battle" data-tab="battle"></a>
+    <a class="tab" href="#carnet" data-tab="carnet"></a>
+  </nav>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Contenus (à ajuster par le prof) ----------
+   youtube : lien vers la vidéo modèle (s'ouvre dans YouTube)
+   compare : extrait court du modèle, utilisé seulement pour la comparaison côte à côte
+   video   : fichier vidéo intégré à l'app (permet la comparaison côte à côte) */
+const FAMILIES = [
+  {id:'toprock',  name:'Toprock',  sub:'Debout, sur le rythme',      color:'var(--fam-toprock)'},
+  {id:'descente', name:'Descente', sub:'Passer du debout au sol',    color:'var(--fam-descente)'},
+  {id:'footwork', name:'Footwork', sub:'Au sol, appuis mains-pieds', color:'var(--fam-footwork)'},
+  {id:'freeze',   name:'Freeze',   sub:'Une figure arrêtée, tenue',  color:'var(--fam-freeze)'},
+  {id:'sortie',   name:'Sortie',   sub:'Revenir debout',             color:'var(--fam-sortie)'}
+];
+const DEFI_FAMS = ['toprock','descente','footwork','freeze'];
+const BLOCK_FAMS = ['toprock','descente','footwork','freeze','sortie'];
+const FAM = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
+const LEVELS = {
+  1:{name:'Bronze', cls:'l1', letter:'B'},
+  2:{name:'Argent', cls:'l2', letter:'A'},
+  3:{name:'Or',     cls:'l3', letter:'O'}
+};
+const MOVES = [
+  /* ----- TOPROCK ----- */
+  {id:'front-step', fam:'toprock', lvl:1, name:'Front step',
+   goal:"Le pas de base le plus simple : un pied part devant, revient, puis c'est au tour de l'autre.",
+   criteria:["Je pose un pied devant puis je le ramène, en alternant droite / gauche","Chaque pas tombe sur un temps de la musique","Mes bras et mon buste accompagnent le pas"],
+   tip:"Rebondis légèrement sur les genoux à chaque temps, comme si tu marchais sur la musique.",
+   youtube:'https://www.youtube.com/watch?v=9ojm3LQv43U', video:'videos/front-step.mp4', compare:'videos/front-step-compare.mp4'},
+  {id:'front-step-variantes', fam:'toprock', base:'front-step', name:'Front step variantes',
+   goal:"Le front step enrichi : la vidéo montre des façons de le varier. Choisis-en une et maîtrise-la.",
+   criteria:["J'enchaîne la variante sans revenir au pas de base","Chaque appui tombe sur un temps de la musique","Je reste équilibré et relâché"],
+   tip:"Maîtrise d'abord le front step sur 2 × 8, puis ajoute la variante sur un seul côté.", youtube:'', video:'videos/front-step-variantes.mp4'},
+  {id:'back-step', fam:'toprock', lvl:1, name:'Back step',
+   goal:"Un pied part en arrière, revient, puis c'est au tour de l'autre. Les bras s'ouvrent à chaque pas.",
+   criteria:["Je recule un pied puis je le ramène, en alternant droite / gauche","Chaque pas tombe sur un temps de la musique","Mes bras s'ouvrent quand mon pied part en arrière"],
+   tip:"Garde le buste face au public : ce sont les pieds qui reculent, pas tout le corps.",
+   youtube:'', video:'videos/back-step.mp4', compare:'videos/back-step-compare.mp4'},
+  {id:'back-step-variante-1', fam:'toprock', base:'back-step', name:'Back step variante 1',
+   goal:"Le back step enrichi : la vidéo montre des façons de le varier. Choisis-en une et maîtrise-la.",
+   criteria:["J'enchaîne la variante sans revenir au pas de base","Chaque appui tombe sur un temps de la musique","Je reste équilibré et relâché"],
+   tip:"Maîtrise d'abord le back step sur 2 × 8, puis ajoute la variante sur un seul côté.", youtube:'', video:'videos/back-step-variantes-1.mp4'},
+  {id:'back-step-variante', fam:'toprock', base:'back-step', name:'Back step variante 2',
+   goal:"Le back step enrichi : la vidéo montre des façons de le varier. Choisis-en une et maîtrise-la.",
+   criteria:["J'enchaîne la variante sans revenir au pas de base","Chaque appui tombe sur un temps de la musique","Je reste équilibré et relâché"],
+   tip:"Maîtrise d'abord le back step sur 2 × 8, puis ajoute la variante sur un seul côté.", youtube:'', video:'videos/back-step-variante.mp4'},
+  {id:'indian-step', fam:'toprock', lvl:1, name:'Indian step',
+   goal:"Le pas de base debout : un pied croise devant, revient, puis on change de côté.",
+   criteria:["Je croise et décroise les pieds sur les temps","Mes bras accompagnent le pas","Je tiens 2 × 8 temps sans m'arrêter"],
+   tip:"Compte « 1, 2, 3, 4… » dans ta tête et pose un pied sur chaque temps.", youtube:'', video:'videos/indian-step.mp4', compare:'videos/indian-step-compare.mp4'},
+  {id:'indian-step-variantes', fam:'toprock', base:'indian-step', name:'Indian step variantes',
+   goal:"Le indian step enrichi : la vidéo montre des façons de le varier. Choisis-en une et maîtrise-la.",
+   criteria:["J'enchaîne la variante sans revenir au pas de base","Chaque appui tombe sur un temps de la musique","Je reste équilibré et relâché"],
+   tip:"Maîtrise d'abord le indian step sur 2 × 8, puis ajoute la variante sur un seul côté.", youtube:'', video:'videos/indian-step-variantes.mp4'},
+  {id:'salsa-step', fam:'toprock', lvl:2, name:'Salsa step',
+   goal:"Pas arrière alterné droite / gauche, le buste s'ouvre du côté du pas.",
+   criteria:["J'alterne les pas arrière droite / gauche sur les temps","Mon buste s'ouvre du côté du pas","J'enchaîne avec l'Indian step sans pause"],
+   tip:"Pense à « ouvrir une porte » avec les bras à chaque pas arrière.", youtube:'', video:'videos/salsa-step.mp4', compare:'videos/salsa-step-compare.mp4'},
+  {id:'salsa-step-variantes', fam:'toprock', base:'salsa-step', name:'Salsa step variantes',
+   goal:"Le salsa step enrichi : la vidéo montre des façons de le varier. Choisis-en une et maîtrise-la.",
+   criteria:["J'enchaîne la variante sans revenir au pas de base","Chaque appui tombe sur un temps de la musique","Je reste équilibré et relâché"],
+   tip:"Maîtrise d'abord le salsa step sur 2 × 8, puis ajoute la variante sur un seul côté.", youtube:'', video:'videos/salsa-step-variantes.mp4'},
+  {id:'two-step', fam:'toprock', lvl:1, name:'Two step',
+   goal:"Un toprock en deux temps qui alterne droite / gauche, avec un appui bien marqué de chaque côté.",
+   criteria:["J'enchaîne les deux temps du pas de chaque côté, sans pause","Chaque appui tombe sur un temps de la musique","Mes bras accompagnent et équilibrent le mouvement"],
+   tip:"Regarde d'abord la vidéo au ralenti (×0,5) et compte « 1, 2 » à voix basse.", youtube:'', video:'videos/two-step.mp4', compare:'videos/two-step-compare.mp4'},
+  {id:'two-step-variantes', fam:'toprock', base:'two-step', name:'Two step variantes',
+   goal:"Le two step enrichi : la vidéo montre des façons de le varier. Choisis-en une et maîtrise-la.",
+   criteria:["J'enchaîne la variante sans revenir au pas de base","Chaque appui tombe sur un temps de la musique","Je reste équilibré et relâché"],
+   tip:"Maîtrise d'abord le two step sur 2 × 8, puis ajoute la variante sur un seul côté.", youtube:'', video:'videos/two-step-variantes.mp4'},
+  {id:'pied-casse', fam:'toprock', lvl:2, name:'Pied cassé',
+   goal:"Un toprock avec un appui marqué sur le pied, qui casse le rythme du pas.",
+   criteria:["Je reproduis le placement du pied montré dans la vidéo","Chaque appui tombe sur un temps de la musique","Le haut du corps reste relâché et en rythme"],
+   tip:"Va doucement au début : le pied se pose, la cheville ne force jamais.", youtube:'', video:'videos/pied-casse.mp4', compare:'videos/pied-casse-compare.mp4'},
+  {id:'toprock-perso', fam:'toprock', lvl:3, name:'Toprock perso',
+   goal:"Ton toprock à toi : deux pas enchaînés et une touche de style.",
+   criteria:["J'enchaîne 2 toprocks différents","Je marque un accent sur un temps fort (arrêt, geste)","J'ajoute un geste à moi (attitude, regard)"],
+   tip:"Écoute la musique : les accents tombent souvent sur le 1 et le 5.", youtube:'', video:''},
+  /* ----- DESCENTE ----- */
+  {id:'descente-genou', fam:'descente', lvl:1, name:'Descente genoux & glissade',
+   goal:"Descendre au sol par les genoux, en douceur, puis glisser pour enchaîner.",
+   criteria:["Je descends sans choc sur les genoux","Mes mains arrivent au sol avant mon poids","La glissade m'amène directement au footwork"],
+   tip:"Plie bien les jambes avant de poser les genoux : on descend, on ne tombe pas.", youtube:'', video:'videos/descente-genou-glissade.mp4', compare:'videos/descente-genou-compare.mp4'},
+  {id:'descente-dos', fam:'descente', lvl:2, name:'Descente sur le dos', safety:true,
+   goal:"Descendre au sol jusqu'à rouler sur le dos, en contrôlant chaque appui.",
+   criteria:["Je descends en contrôlant, sans chute","Je roule sur le dos, la tête ne tape pas le sol","J'enchaîne ou je me relève sur le temps"],
+   tip:"Rentre le menton : ton dos s'arrondit et roule tout seul.", youtube:'', video:'videos/descente-dos.mp4', compare:'videos/descente-dos-compare.mp4'},
+  {id:'descente-ventrale', fam:'descente', lvl:2, name:'Descente ventrale', safety:true,
+   goal:"Descendre face au sol en amortissant avec les mains.",
+   criteria:["Mes mains amortissent l'arrivée au sol","Mon corps arrive au sol en douceur, sans choc","J'enchaîne sans pause"],
+   tip:"Bras légèrement pliés à l'arrivée : ils freinent comme des amortisseurs.", youtube:'', video:'videos/descente-ventrale.mp4', compare:'videos/descente-ventrale-compare.mp4'},
+  /* ----- FOOTWORK ----- */
+  {id:'one-step', fam:'footwork', lvl:1, name:'One step',
+   goal:"Le footwork le plus simple : une jambe passe autour des mains, puis revient.",
+   criteria:["Mes mains restent en appui au sol","Mon bassin reste décollé du sol","Je reviens en position de départ sur le temps"],
+   tip:"Fais-le d'abord lentement, sans musique, puis sur un 8.", youtube:'', video:'videos/one-step.mp4', compare:'videos/one-step-compare.mp4'},
+  {id:'three-step', fam:'footwork', lvl:1, name:'3-step',
+   goal:"Trois positions au sol qui tournent autour des mains.",
+   criteria:["Je fais les 3 positions dans l'ordre","Une main reste toujours en appui au sol","Mon bassin reste décollé du sol"],
+   tip:"Fais-le d'abord lentement en disant le numéro de chaque position.", youtube:'', video:'videos/three-step.mp4', compare:'videos/three-step-compare.mp4'},
+  {id:'six-step', fam:'footwork', lvl:2, name:'6-step',
+   goal:"Six positions enchaînées qui font un tour complet autour des mains.",
+   criteria:["J'enchaîne les 6 positions sans pause","Mes mains changent d'appui au bon moment","Je fais le tour complet et je recommence"],
+   tip:"Tes jambes tournent autour de toi comme les aiguilles d'une horloge.", youtube:'', video:'videos/six-step.mp4', compare:'videos/six-step-compare.mp4'},
+  {id:'cc', fam:'footwork', lvl:3, name:'CC',
+   goal:"Un footwork qui fait passer d'un côté à l'autre au sol, jambes qui alternent.",
+   criteria:["Je passe d'un côté à l'autre sans m'asseoir","Une main reste en appui à chaque passage","J'enchaîne au moins 2 CC sur le rythme"],
+   tip:"Le bassin reste haut : imagine que le sol est brûlant.", youtube:'', video:'videos/cc.mp4', compare:'videos/cc-compare.mp4'},
+  {id:'zulu-spin', fam:'footwork', lvl:3, name:'Zulu spin',
+   goal:"Un tour en position basse, la jambe libre qui balaie le sol, pour relancer ton footwork.",
+   criteria:["Je fais un tour complet sans perdre l'équilibre","Ma jambe libre balaie près du sol","J'enchaîne mon footwork juste après, sur le temps"],
+   tip:"Fixe un point du regard au début et à la fin du tour.", youtube:'', video:'videos/zulu-spin.mp4', compare:'videos/zulu-spin-compare.mp4'},
+  /* ----- FREEZE ----- */
+  {id:'baby-freeze', fam:'freeze', lvl:1, name:'Baby freeze', safety:true,
+   goal:"Le freeze de base : appui sur les mains, coude calé dans la hanche, jambes en l'air.",
+   criteria:["Mon coude est calé contre ma hanche","Mon poids est sur les mains, la tête touche à peine","Je tiens 2 temps"],
+   tip:"Monte les pieds l'un après l'autre, petit à petit.", youtube:'', video:'videos/baby-freeze.mp4', compare:'videos/baby-freeze-compare.mp4'},
+  {id:'side-freeze', fam:'freeze', base:'baby-freeze', name:'Side freeze', safety:true,
+   goal:"Le baby freeze tourné sur le côté : appui sur les mains, coude calé, jambes basculées vers le côté.",
+   criteria:["Mon coude est calé contre ma hanche","Je bascule mes jambes sur le côté sans perdre l'équilibre","Je tiens 2 temps"],
+   tip:"Pars de ton baby freeze, puis fais glisser tes jambes vers le côté.", youtube:'', video:'videos/side-freeze.mp4', compare:'videos/side-freeze-compare.mp4'},
+  {id:'shoulder-freeze', fam:'freeze', lvl:1, name:'Shoulder freeze', safety:true,
+   goal:"En appui sur l'épaule et la main, les jambes en l'air, le corps tout près du sol.",
+   criteria:["Mon épaule et ma main sont bien calées au sol","Mes jambes sont décollées, comme sur la vidéo","Je tiens 2 temps"],
+   tip:"Rentre le menton et pose l'épaule doucement : on roule dessus, on ne tombe pas.", youtube:'', video:'videos/shoulder-freeze.mp4', compare:'videos/shoulder-freeze-compare.mp4'},
+  {id:'chair-freeze', fam:'freeze', lvl:2, name:'Chair freeze', safety:true,
+   goal:"Le freeze « chaise » : une main sous le dos, jambes croisées.",
+   criteria:["Ma main et mon coude sont calés sous mon dos","Mes jambes forment la « chaise »","Je tiens 2 temps"],
+   tip:"Pars de la position assise, puis décolle le bassin.", youtube:'', video:'videos/chair-freeze.mp4', compare:'videos/chair-freeze-compare.mp4'},
+  {id:'turtle-freeze', fam:'freeze', lvl:2, name:'Turtle freeze', safety:true,
+   goal:"En équilibre sur les mains, coudes dans le ventre, tête et pieds décollés.",
+   criteria:["Mes coudes sont calés dans mon ventre","Ma tête et mes pieds sont décollés","Je tiens 2 temps"],
+   tip:"Penche-toi doucement vers l'avant jusqu'à trouver l'équilibre.", youtube:'', video:'videos/turtle-freeze.mp4', compare:'videos/turtle-freeze-compare.mp4'},
+  {id:'headstand', fam:'freeze', lvl:2, name:'Headstand', safety:true,
+   goal:"En équilibre sur la tête et les deux mains, en triangle, les jambes en l'air.",
+   criteria:["Ma tête et mes mains forment un triangle","Je monte les jambes en contrôle, sans élan","Je tiens 2 temps puis je redescends doucement"],
+   tip:"Le poids est surtout sur les mains, la tête ne fait que l'appui. Toujours sur le tapis, avec un pareur.", youtube:'', video:'videos/headstand.mp4', compare:'videos/headstand-compare.mp4'},
+  {id:'elbow-freeze', fam:'freeze', lvl:3, name:'Elbow freeze', safety:true,
+   goal:"Inversé, en appui sur les mains avec les coudes calés, les jambes en l'air.",
+   criteria:["Mes coudes sont calés et mes mains bien à plat","Mes jambes montent en contrôle, sans élan","Je tiens 2 temps"],
+   tip:"Commence jambes pliées, puis tends-les petit à petit.", youtube:'', video:'videos/elbow-freeze.mp4', compare:'videos/elbow-freeze-compare.mp4'},
+  {id:'airbaby', fam:'freeze', lvl:3, name:'Airbaby', safety:true,
+   goal:"Le baby freeze sans la tête : tout le poids sur les mains, coude calé dans la hanche.",
+   criteria:["Mon coude est calé contre ma hanche","Ma tête ne touche plus le sol","Je tiens 2 temps"],
+   tip:"Pars du baby freeze et soulève la tête une seconde, puis de plus en plus longtemps.", youtube:'', video:'videos/airbaby.mp4', compare:'videos/airbaby-compare.mp4'},
+  {id:'handstand', fam:'freeze', lvl:3, name:'Handstand', safety:true,
+   goal:"L'équilibre sur les mains, corps aligné, jambes en l'air.",
+   criteria:["Mes mains sont à plat, doigts écartés","Mon corps est gainé et aligné","Je tiens 2 temps et je redescends en contrôle"],
+   tip:"Entraîne-toi d'abord contre un mur ou avec un pareur.", youtube:'', video:'videos/handstand.mp4', compare:'videos/handstand-compare.mp4'},
+  {id:'air-freeze', fam:'freeze', expert:true, lvl:3, name:'Air freeze', safety:true,
+   goal:"Le défi expert : en équilibre sur une seule main, le corps et les jambes en l'air.",
+   criteria:["Ma main d'appui est solide, bras verrouillé","Mon corps est gainé, les jambes en l'air","Je tiens 2 temps"],
+   tip:"Défi expert : seulement si tu maîtrises déjà l'airbaby et le handstand, avec l'accord du prof.", youtube:'', video:'videos/air-freeze.mp4', compare:'videos/air-freeze-compare.mp4'}
+];
+/* Schémas simplifiés (en attendant les vidéos) : appuis principaux en plein, appui léger en pointillé */
+const FIG = (body, dots) => '<svg class="fig" viewBox="60 50 220 130" role="img" aria-label="Schéma de la position"><line x1="20" y1="171" x2="280" y2="171" class="fig-floor"/><g class="fig-body">' + body + '</g>' + dots + '</svg>';
+const DOT = (x, y, o) => '<circle cx="' + x + '" cy="' + y + '" r="7" class="fig-dot"' + (o ? ' opacity="' + o + '"' : '') + '/>';
+const LIGHT = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="6" class="fig-light"/>';
+const SCHEMAS = {
+  'baby-freeze': FIG('<g opacity=".4"><path d="M112 138 L146 130 L142 170"/><path d="M182 104 L208 78 L240 88"/></g><path d="M112 138 L182 104"/><path d="M112 138 L150 134 L150 170"/><path d="M182 104 L152 122 L162 82"/><path d="M112 138 L100 146"/><circle cx="96" cy="157" r="13" class="fig-head"/>', DOT(150,170) + DOT(142,170,.6) + LIGHT(96,171)),
+  'chair-freeze': FIG('<path d="M118 140 L165 112"/><path d="M152 170 L154 128 L165 116"/><path d="M118 140 L132 108 L150 90"/><path d="M165 112 L200 86 L232 114"/><g opacity=".45"><path d="M165 112 L178 76 L203 88"/></g><path d="M118 140 L106 148"/><circle cx="100" cy="156" r="13" class="fig-head"/>', DOT(152,170) + DOT(158,122) + LIGHT(100,171)),
+  'turtle-freeze': FIG('<g opacity=".4"><path d="M120 124 L162 128 L164 170"/><path d="M196 120 L222 104 L246 116"/></g><path d="M120 124 L196 120"/><path d="M120 124 L150 130 L148 170"/><path d="M196 120 L226 112 L250 130"/><path d="M120 124 L106 120"/><circle cx="96" cy="114" r="13" class="fig-head"/>', DOT(148,170) + DOT(164,170,.6) + DOT(152,128))
+};
+MOVES.forEach(m => { if (SCHEMAS[m.id]) m.img = SCHEMAS[m.id]; });
+const MOVE = Object.fromEntries(MOVES.map(m => [m.id, m]));
+
+/* ---------- Ressources complémentaires (vidéos à regarder, sans validation) ---------- */
+const RESOURCES = [
+  {id:'footwork-basics', fams:['footwork'], name:'Footwork basics', dur:'11 min', adv:true,
+   desc:"Un tour d'horizon des footworks de base : CC, 3-step, 1-step, 6-step, swirl, swing, pretzel… Pour revoir un pas ou en découvrir d'autres.",
+   video:'videos/footwork-basics.mp4'},
+  {id:'footwork-combinaison', fams:['footwork'], name:'Footwork combinaison', dur:'2 min 40',
+   desc:"Des footworks enchaînés les uns aux autres. De quoi trouver des idées de transitions pour ton passage.",
+   video:'videos/footwork-combinaison.mp4'},
+  {id:'descentes-basics', fams:['descente'], name:'Descentes basics', dur:'3 min 20', adv:true,
+   desc:"Une dizaine de façons de descendre au sol, de la plus simple à la plus spectaculaire.",
+   video:'videos/descentes-basics.mp4'},
+  {id:'descente-freeze', fams:['descente', 'freeze'], name:'Descente + freeze', dur:'3 min', adv:true,
+   desc:"Un enchaînement complet : descendre au sol puis finir sur un freeze. Idéal pour préparer la fin de ton passage.",
+   video:'videos/descente-freeze.mp4'}
+];
+const RES = Object.fromEntries(RESOURCES.map(r => [r.id, r]));
+
+/* ---------- Chorés de groupe ---------- */
+const CHOREOS = [
+  {id:'c1', num:1, name:'Chorée 1',
+   goal:"Un enchaînement complet : toprock, descente et freeze final. À apprendre puis à danser ensemble, en unisson.",
+   views:[{id:'dos', label:'De dos', video:'videos/choree-1-dos.mp4'}, {id:'face', label:'De face', video:'videos/choree-1-face.mp4'}, {id:'expl', label:'Explications', video:'videos/choree-1-explication.mp4'}],
+   compare:'videos/choree-1-face.mp4',
+   solo:["Je connais l'enchaînement sans regarder la vidéo","Chaque mouvement tombe sur un temps de la musique","Je tiens le freeze final 2 temps"],
+   criteria:["On démarre tous ensemble sur le 1","On reste synchronisés jusqu'au freeze final","Chacun connaît l'enchaînement sans regarder la vidéo"],
+   tip:"Apprenez-la avec la vue de dos : vous bougez du même côté que le danseur. Passez à la vue de face quand vous la connaissez."},
+  {id:'c2', num:2, name:'Chorée Supreme Legacy', adv:true,
+   goal:"Une chorégraphie complète dansée par la compagnie Supreme Legacy : toprock, passages au sol et figures. Plus longue et plus exigeante que la Chorée 1.",
+   views:[{id:'face', label:'De face', video:'videos/choree-supreme-legacy.mp4'}],
+   compare:'videos/choree-supreme-legacy.mp4',
+   solo:["Je connais l'enchaînement sans regarder la vidéo","Chaque mouvement tombe sur un temps de la musique","Mes passages au sol sont contrôlés, sans chute"],
+   criteria:["On démarre tous ensemble sur le 1","On reste synchronisés du début à la fin","Chacun connaît l'enchaînement sans regarder la vidéo"],
+   tip:"Découpez-la en morceaux de 2 × 8 temps et apprenez un morceau par séance, au ralenti (×0,5) avec le Miroir."}
+];
+const CHORE = Object.fromEntries(CHOREOS.map(ch => [ch.id, ch]));
+/* Une variante (champ base) se débloque quand l'élève a validé le pas de base, et vaut un niveau de plus. */
+MOVES.forEach(m => { if (m.base && MOVE[m.base]) m.lvl = Math.min(3, MOVE[m.base].lvl + 1); });
+function famList(fid){
+  const walk = b => [b].concat(MOVES.filter(v => v.base === b.id).flatMap(walk));
+  return MOVES.filter(x => x.fam === fid && !x.base).sort((a, b) => a.lvl - b.lvl).flatMap(walk);
+}
+function unlocked(c, mid, m){ return !m.base || !!(mid && c.validations[mid] && c.validations[mid][m.base]); }
+const SORTIES = ['Retour debout','Sortie perso'];
+const PROCEDES = ['Unisson','Canon','Cascade','Miroir','Question-réponse','Solo dans le cercle'];
+const MOODS = [
+  {id:'super', e:'🤩', l:'Super'},
+  {id:'bien',  e:'🙂', l:'Bien'},
+  {id:'bof',   e:'😐', l:'Bof'},
+  {id:'dur',   e:'😣', l:'Difficile'}
+];
+
+/* ---------- Icônes ---------- */
+const P = {
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+  blocks:'<rect x="3" y="5" width="5" height="14" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><rect x="17" y="5" width="4" height="14" rx="1"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+  cam:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',
+  play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+  pause:'<rect x="6" y="4" width="4" height="16" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" fill="currentColor" stroke="none"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  next:'<path d="M9 5l7 7-7 7"/>',
+  check:'<path d="M4 12l5 5L20 6"/>',
+  prev1:'<path d="M18 5l-9 7 9 7z" fill="currentColor"/><path d="M6 5v14"/>',
+  next1:'<path d="M6 5l9 7-9 7z" fill="currentColor"/><path d="M18 5v14"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  yt:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>'
+};
+function icon(n){ return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[n] + '</svg>'; }
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function fmtDate(ts){ try { return new Date(ts).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}); } catch(e){ return ''; } }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function plural(n, s, p){ return n + ' ' + (n > 1 ? p : s); }
+
+/* ---------- Mémoire de la tablette ---------- */
+const KEY = 'cypher-breakdance-v1';
+let storageOK = true;
+let db = {activeCrew:null, crews:{}};
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) { const parsed = JSON.parse(raw); if (parsed && parsed.crews) db = parsed; }
+  localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test');
+} catch(e) { storageOK = false; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) { storageOK = false; } }
+/* ---------- Classes et codes ----------
+   Pour changer une classe ou un code : modifier CLASSES / PROF puis republier.
+   Les codes ne sont pas écrits en clair, seulement leur empreinte. */
+const CLASSES = [
+  {id:'4eA', name:'4eA', hash:'19qtilgjrra'},
+  {id:'4eB', name:'4eB', hash:'nv4wngf7li'},
+  {id:'4eC', name:'4eC', hash:'6tlbzxrpi4'},
+  {id:'4eD', name:'4eD', hash:'15ggog1tms6'},
+  {id:'4eE', name:'4eE', hash:'1eyx0jow5aa'},
+  {id:'4eF', name:'4eF', hash:'20jw7czmr01'},
+  {id:'4eG', name:'4eG', hash:'3hanbu37ny'},
+  {id:'4eH', name:'4eH', hash:'1az9eqr4nws'}
+];
+const PROF_HASH = '2c87r17525r';
+const LOCK_MIN = 90, PROF_MIN = 30;
+function cyrb53(str, seed){ seed = seed || 0; let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+function codeHash(code){ return cyrb53('cypher|' + code).toString(36); }
+function normCls(x){ return String(x || '').toLowerCase().replace(/\s+/g, ''); }
+function clsName(id){ const k = CLASSES.find(x => x.id === id); return k ? k.name : 'Autres'; }
+Object.values(db.crews).forEach(c => { if (!c.cls || (c.cls !== 'autre' && !CLASSES.find(k => k.id === c.cls))) { const k = CLASSES.find(x => normCls(x.name) === normCls(c.classe)); c.cls = k ? k.id : 'autre'; } });
+if (!db.lastCrew) db.lastCrew = {};
+let lock = {cls:null, at:0};
+try { const l = JSON.parse(localStorage.getItem('cypher-lock') || 'null'); if (l && l.cls) lock = l; } catch(e) {}
+function saveLock(){ try { localStorage.setItem('cypher-lock', JSON.stringify(lock)); } catch(e) {} }
+let prof = {on:false, at:0};
+function checkAutoLock(){
+  const now = Date.now(); let changed = false;
+  if (lock.cls && now - lock.at > LOCK_MIN * 60000) { lock = {cls:null, at:0}; saveLock(); changed = true; }
+  if (prof.on && now - prof.at > PROF_MIN * 60000) { prof = {on:false, at:0}; changed = true; }
+  return changed;
+}
+function canAccess(c){ return !!c && (prof.on || (!!lock.cls && c.cls === lock.cls)); }
+function crew(){
+  const c = db.activeCrew ? db.crews[db.activeCrew] || null : null;
+  if (!c || !canAccess(c)) return null;
+  if (!c.choreos) c.choreos = {}; if (!c.choreSolo) c.choreSolo = {};
+  return c;
+}
+function classCrews(cls){ return Object.values(db.crews).filter(c => c.cls === cls).sort((a, b) => (a.num || 0) - (b.num || 0)); }
+function soloDone(c, chId, mid){ return !!(c.choreSolo[chId] && c.choreSolo[chId][mid]); }
+function soloCount(c, chId){ return c.members.filter(x => soloDone(c, chId, x.id)).length; }
+function crewUnlocked(c, chId){ return c.members.length > 0 && soloCount(c, chId) === c.members.length; }
+function choreMode(chId){ return session.choreMode[chId] || 'solo'; }
+function makeCrew(cls, num, name, memberNames){
+  const id = uid(); const classe = clsName(cls);
+  db.lastCrew[cls] = id;
+  db.crews[id] = {id, cls, classe, num, name, members:memberNames.map(n => ({id:uid(), name:n})),
+    validations:{}, choreos:{}, choreSolo:{}, notes:[], passages:[], battles:[], journal:[], created:Date.now()};
+  db.activeCrew = id; save(); return db.crews[id];
+}
+function memberBest(c, mid, fam){
+  const v = c.validations[mid] || {}; let best = 0;
+  MOVES.forEach(m => { if (m.fam === fam && v[m.id] && m.lvl > best) best = m.lvl; });
+  return best;
+}
+function countValidated(c){ return Object.values(c.validations).reduce((s, v) => s + Object.keys(v).length, 0); }
+function countMoveValidated(c, id){ return c.members.filter(x => c.validations[x.id] && c.validations[x.id][id]).length; }
+function nextMove(m){ const list = famList(m.fam); return list[list.indexOf(m) + 1] || null; }
+function memberName(c, id){ const m = c.members.find(x => x.id === id); return m ? m.name : '?'; }
+
+/* ---------- Style de l'app (gardé sur la tablette) ---------- */
+let appStyle = 'minimal';
+try { appStyle = localStorage.getItem('cypher-theme') || 'minimal'; } catch(e) {}
+function applyStyle(){ document.body.classList.toggle('minimal', appStyle === 'minimal'); }
+applyStyle();
+
+/* ---------- Session (non enregistrée) ---------- */
+const session = {member:null, step:{}, checks:{}, by:'auto', videos:{}, speed:1, loop:false, lookSpeed:1, mirror:false,
+  draft:null, battle:null, mood:null, setupNum:null, choreView:{}, choreBy:'crew', openVar:{}, choreMode:{}};
+function stepKey(r){ return r.startsWith('defi-') ? r.slice(5) : r.startsWith('chore-') ? r + '-' + choreMode(r.slice(6)) : r; }
+function ctxKey(r){ return r.startsWith('defi-') ? 'defi:' + r.slice(5) : r.startsWith('chore-') ? 'chore:' + r.slice(6) + ':' + choreMode(r.slice(6)) : 'libre'; }
+
+/* ---------- Routage ---------- */
+function route(){ return (location.hash || '').replace(/^#/, '') || 'accueil'; }
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+const TABS = {accueil:['home','Accueil'], defis:['target','Défis'], passage:['blocks','Passage'], battle:['bolt','Battle'], carnet:['book','Carnet']};
+document.querySelectorAll('.tab').forEach(a => { const t = TABS[a.dataset.tab]; a.innerHTML = icon(t[0]) + '<span>' + t[1] + '</span>'; });
+
+function render(){
+  stopTicker(); checkAutoLock();
+  const r = route(); const c = crew();
+  let html = '', tab = 'accueil';
+  const gate = !lock.cls && !prof.on;
+  document.body.classList.toggle('gate', gate);
+  if (gate) html = r === 'apropos' ? viewAbout(true) : viewGate();
+  else if (r === 'apropos') { tab = ''; html = viewAbout(false); }
+  else if (r === 'prof' && prof.on) { tab = ''; html = viewProf(); }
+  else if (r === 'suivi' && prof.on) { tab = ''; html = viewProf(); }
+  else if (!c && r !== 'battle') html = viewSetup();
+  else if (r.startsWith('res-') && RES[r.slice(4)]) { tab = 'defis'; html = viewRes(RES[r.slice(4)]); }
+  else if (r.startsWith('chore-') && CHORE[r.slice(6)]) { tab = 'defis'; html = c ? viewChore(CHORE[r.slice(6)]) : noCrew(); }
+  else if (r.startsWith('defi-') && MOVE[r.slice(5)]) { tab = 'defis'; html = c ? viewDefi(MOVE[r.slice(5)]) : noCrew(); }
+  else if (r === 'defis')   { tab = 'defis';   html = c ? viewDefis()   : noCrew(); }
+  else if (r === 'passage') { tab = 'passage'; html = c ? viewPassage() : noCrew(); }
+  else if (r === 'filmer')  { tab = 'passage'; html = viewFilmer(); }
+  else if (r === 'battle')  { tab = 'battle';  html = viewBattle(); }
+  else if (r === 'carnet')  { tab = 'carnet';  html = c ? viewCarnet()  : noCrew(); }
+  else html = viewHome();
+  const warn = storageOK ? '' : '<p class="banner">Cette tablette ne garde pas les données (navigation privée ?). Le carnet sera perdu en fermant la page.</p>';
+  $('#main').innerHTML = warn + html;
+  document.querySelectorAll('.tab').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const themeBtn = '<button class="crewchip themebtn" data-action="toggle-style" aria-label="' + (appStyle === 'minimal' ? 'Passer en thème sombre' : 'Passer en thème clair') + '">' + icon(appStyle === 'minimal' ? 'moon' : 'sun') + '</button>';
+  $('#crewSlot').innerHTML = gate ? '<div class="slot">' + themeBtn + '</div>' :
+    '<div class="slot">' + themeBtn + (prof.on ? '<a class="crewchip prof" href="#prof">' + icon('lock') + ' Espace prof</a>' : '') +
+    (c ? '<button class="crewchip" data-action="switch-crew"><span class="dot"></span>' + esc(c.name) + ' · ' + esc(c.classe) + '</button>' : (lock.cls ? '<span class="crewchip"><span class="dot"></span>' + esc(clsName(lock.cls)) + '</span>' : '')) +
+    '<button class="crewchip lockbtn" data-action="lock-all" aria-label="Fermer la session">' + icon('lock') + '<span>Fermer</span></button></div>';
+  afterRender();
+}
+function afterRender(){
+  if ($('#count8')) startTicker();
+  if ($('#vMine')) wireVideo();
+  const look = $('#vLook'); if (look) { look.defaultPlaybackRate = session.lookSpeed; look.playbackRate = session.lookSpeed; }
+  if ($('#timer')) paintTimer();
+  loadClips();
+  hydrateVideos();
+}
+
+/* ---------- Écrans ---------- */
+function count8(){ return '<div class="count8" id="count8" aria-hidden="true">' + [1,2,3,4,5,6,7,8].map(n => '<b>' + n + '</b>').join('') + '</div>'; }
+
+function noCrew(){
+  return '<div class="card"><h2 class="h2">Cette tablette n\'a pas encore de crew</h2><p>Créez votre crew sur l\'accueil pour commencer.</p><div class="actions"><a class="btn primary" href="#accueil">Créer le crew</a></div></div>';
+}
+
+function viewGate(){
+  return '<section class="hero"><p class="eyebrow">Cypher · Breakdance EPS</p><h1 class="h1">Qui est là ?</h1>' + count8() + '<p class="lead">Touche ta classe puis tape son code.</p></section>' +
+  '<div class="gate-grid">' + CLASSES.map(k => '<button class="gate-btn" data-action="gate-class" data-id="' + k.id + '"><b>' + esc(k.name) + '</b><small>' + plural(classCrews(k.id).length, 'crew', 'crews') + '</small></button>').join('') + '</div>' +
+  '<div class="actions"><button class="btn" data-action="gate-prof">' + icon('lock') + ' Espace prof</button></div>' + offlineCard() +
+  credit();
+}
+function credit(){ return '<p class="credit">Cypher · développée par <b>Mr. GUERINEAU</b> · <a href="#apropos">À propos</a></p>'; }
+function viewAbout(gate){
+  return '<a class="back" href="#' + (gate ? '' : 'accueil') + '">' + icon('back') + ' Retour</a>' +
+  '<section class="hero"><p class="eyebrow">Cypher · Breakdance EPS</p><h1 class="h1">À propos</h1>' + count8() + '</section>' +
+  '<section class="card about"><p class="eyebrow">Conception et développement</p><p class="about-name">Mr. GUERINEAU</p>' +
+    '<p>Application de breakdance pour l\'EPS, pensée pour que les élèves apprennent en autonomie, par crew, sur tablette.</p></section>' +
+  '<section class="card"><h2 class="h2">Ce que fait l\'app</h2><ul class="about-list">' +
+    '<li><b>Défis</b> : regarder le modèle, se filmer, comparer côte à côte, valider les critères du Bronze à l\'Or.</li>' +
+    '<li><b>Mon passage</b> : composer un enchaînement 8 temps par 8 temps, avec les procédés de composition.</li>' +
+    '<li><b>Battle</b> : chrono, cartes défis, jokers et vote des juges.</li>' +
+    '<li><b>Carnet</b> : progression de chaque élève, chorées, bilans de séance.</li>' +
+    '<li><b>Espace prof</b> : codes par classe, suivi de tous les groupes, récupération des carnets par QR code.</li></ul>' +
+    '<p class="small">Fonctionne sans wifi une fois installée. Les données et les vidéos des élèves restent sur chaque tablette.</p></section>' +
+  '<p class="small ver">Cypher · version ' + APP_VERSION + '</p>';
+}
+function viewSetup(){
+  if (prof.on && !lock.cls) return '<div class="card"><h2 class="h2">Aucun crew ouvert</h2><p>Ouvre une classe ou un crew depuis l\'espace prof.</p><div class="actions"><a class="btn primary" href="#prof">Espace prof</a></div></div>';
+  const others = classCrews(lock.cls);
+  return '<section class="hero"><p class="eyebrow">Classe ' + esc(clsName(lock.cls)) + '</p><h1 class="h1">' + (others.length ? 'Choisis ton crew' : 'Monte ton crew') + '</h1>' + count8() + '</section>' + offlineCard() +
+  (others.length ? '<div class="card"><h2 class="h2">Crews de la ' + esc(clsName(lock.cls)) + ' sur cette tablette</h2><div class="chips">' +
+    others.map(o => '<button class="chip" data-action="use-crew" data-id="' + o.id + '">' + esc(o.name) + ' · G' + esc(o.num) + '</button>').join('') + '</div></div>' : '') +
+  '<form class="card" id="setupForm" autocomplete="off">' +
+    '<h2 class="h2">' + (others.length ? 'Ou crée un nouveau crew' : 'Nouveau crew') + '</h2>' +
+    '<div class="row"><fieldset class="field"><legend>Numéro du groupe</legend><div class="chips">' + [1,2,3,4,5,6].map(n => '<button type="button" class="chip" data-action="pick-num" data-num="' + n + '" aria-pressed="' + (session.setupNum === n) + '">' + n + '</button>').join('') + '</div></fieldset></div>' +
+    '<div class="field"><label for="s-crew">Nom du crew</label><input type="text" id="s-crew" name="crewname" placeholder="ex. Les Freezers" maxlength="24" required></div>' +
+    '<div class="field"><label for="s-members">Membres (prénoms ou pseudos, séparés par des virgules)</label><input type="text" id="s-members" name="members" placeholder="ex. Lina, Max, Sacha, Inès"></div>' +
+    '<div class="actions"><button class="btn primary big" type="submit">Créer le crew</button>' + (prof.on ? '<button class="btn" type="button" data-action="demo">Crew exemple</button>' : '') + '</div>' +
+  '</form>';
+}
+function viewProf(){
+  const groups = CLASSES.map(k => ({id:k.id, name:k.name})).concat(classCrews('autre').length ? [{id:'autre', name:'Autres (sans classe)'}] : []);
+  const nLocal = Object.keys(db.crews).length;
+  return '<div class="pagehead"><h1 class="tape">Espace prof</h1><p>Fermeture automatique au bout de ' + PROF_MIN + ' minutes.</p></div>' +
+  viewSuiviClasse() +
+  '<details class="card manage"><summary><span class="h2">Ouvrir ou gérer les groupes de cette tablette</span><span class="small">' + plural(nLocal, 'groupe enregistré', 'groupes enregistrés') + ' · ouvrir une classe, ouvrir un groupe, supprimer</span></summary>' +
+  groups.map(g => { const list = classCrews(g.id);
+    return '<section class="subcard"><div class="row" style="justify-content:space-between;align-items:center"><h3 class="h3" style="margin:0">' + esc(g.name) + '</h3><div class="actions">' +
+      (g.id !== 'autre' ? '<button class="btn" data-action="prof-open-class" data-id="' + g.id + '">Ouvrir la classe</button>' : '') +
+      (list.length ? '<button class="btn" data-action="prof-copy-class" data-id="' + g.id + '">Copier les bilans</button>' : '') + '</div></div>' +
+      (list.length ? '<ul class="entries">' + list.map(c => '<li class="prof-row"><span><b>' + esc(c.name) + '</b> · groupe ' + esc(c.num) + '</span><span class="small">' + plural(c.members.length, 'membre', 'membres') + ' · ' + plural(countValidated(c), 'niveau validé', 'niveaux validés') + (c.journal[0] ? ' · dernier bilan le ' + fmtDate(c.journal[0].date) : '') + '</span><span class="actions"><button class="btn" data-action="prof-open-crew" data-id="' + c.id + '">Ouvrir</button><button class="btn" data-action="prof-del-crew" data-id="' + c.id + '">Supprimer</button></span></li>').join('') + '</ul>' : '<p class="empty-note">Aucun crew sur cette tablette.</p>') +
+    '</section>'; }).join('') + '</details>' +
+  '<section class="card"><h2 class="h2">Mises à jour</h2><p>Version installée sur cette tablette : <b>' + APP_VERSION + '</b></p>' +
+    (OFFLINE_BUILD
+      ? '<div class="actions"><button class="btn primary" data-action="upd-check">Vérifier les mises à jour</button><button class="btn" data-action="upd-force">Forcer la mise à jour</button></div>' +
+        '<p class="small" id="updStatus">À faire au wifi. « Forcer la mise à jour » recharge l\'app depuis Internet : les crews, les carnets et les vidéos restent sur la tablette.</p>'
+      : '<p class="small">Version de travail (aperçu Claude) : les mises à jour se font sur Netlify.</p>') + '</section>' +
+  '<section class="card"><h2 class="h2">Thème de l\'app</h2><div class="stylebox"><div class="chips">' +
+    '<button class="chip" data-action="set-style" data-v="minimal" aria-pressed="' + (appStyle === 'minimal') + '">Clair</button>' +
+    '<button class="chip" data-action="set-style" data-v="graffiti" aria-pressed="' + (appStyle === 'graffiti') + '">Sombre (graffiti)</button></div>' +
+    '<p class="small">Le choix est gardé sur cette tablette. On peut aussi changer avec le bouton lune / soleil en haut de l\'écran.</p></div></section>' +
+  '<div class="actions"><button class="btn hot" data-action="lock-all">' + icon('lock') + ' Fermer l\'espace prof</button></div>';
+}
+
+function tile(href, title, sub, stat, accent, ic){
+  return '<a class="tile" href="#' + href + '" style="--accent:' + accent + '"><span class="tile-ic">' + icon(ic) + '</span><h2>' + title + '</h2><p>' + sub + '</p><span class="stat">' + stat + '</span></a>';
+}
+function viewHome(){
+  const c = crew();
+  if (!c) return viewSetup();
+  const nVal = countValidated(c);
+  const last = c.journal[0];
+  return '<section class="hero"><p class="eyebrow">' + esc(c.name) + ' · ' + esc(c.classe) + ' · groupe ' + esc(c.num) + '</p><h1 class="h1">Prêts pour le cypher ?</h1>' + count8() + '</section>' +
+    (c.members.length ? '' : '<div class="banner">Ajoutez les membres du crew dans le <a href="#carnet">Carnet</a> pour pouvoir valider les défis.</div>') +
+    '<div class="tiles">' +
+      tile('defis', 'Défis', 'Regarde, filme-toi, compare, valide.', plural(nVal, 'niveau validé', 'niveaux validés'), 'var(--fam-toprock)', 'target') +
+      tile('passage', 'Mon passage', 'Compose ton enchaînement, 8 temps par 8 temps.', plural(c.passages.length, 'passage enregistré', 'passages enregistrés'), 'var(--fam-footwork)', 'blocks') +
+      tile('battle', 'Battle', 'Chrono, passages et vote des juges.', plural(c.battles.length, 'battle jouée', 'battles jouées'), 'var(--hot)', 'bolt') +
+      tile('carnet', 'Carnet', 'Les progrès du crew et le bilan de séance.', last ? 'Dernier bilan le ' + fmtDate(last.date) : 'Pas encore de bilan', 'var(--fam-freeze)', 'book') +
+    '</div>' + offlineCard() + credit();
+}
+
+function viewDefis(){
+  const c = crew();
+  return '<div class="pagehead"><h1 class="tape">Défis</h1><p>Choisis un mouvement. Commence par le Bronze, monte vers l\'Or.</p></div>' +
+  '<section class="pagehead"><h2 class="h2">Chorés de groupe</h2><p>Apprenez un enchaînement complet et dansez-le ensemble. La validation compte pour tout le crew.</p></section>' +
+  '<div class="chore-list">' + CHOREOS.map(ch => {
+    const done = c.choreos[ch.id], sc = soloCount(c, ch.id);
+    const state = done ? icon('check') + ' Crew validé le ' + fmtDate(done.date) : 'Solo ' + sc + '/' + c.members.length + ' · crew ' + (crewUnlocked(c, ch.id) ? 'débloqué' : icon('lock'));
+    return '<a class="chore-card" href="#chore-' + ch.id + '"><span class="chore-num">' + ch.num + '</span><span class="txt"><span class="name">' + ch.name + '</span><span class="meta">' + ch.views.map(v => v.label).join(' · ') + '</span></span><span class="chore-state' + (done ? ' ok' : '') + '">' + state + '</span></a>';
+  }).join('') + '</div>' +
+  '<h2 class="h2">Mouvements</h2>' +
+  '<div class="families">' + DEFI_FAMS.map(fid => {
+    const f = FAM[fid];
+    return '<section class="fam" style="--famc:' + f.color + '"><header><h2>' + f.name + '</h2><p>' + f.sub + '</p></header>' +
+      RESOURCES.filter(r => r.fams.includes(fid)).map(r => '<a class="res-row" href="#res-' + r.id + '"><span class="res-ic">' + icon('play') + '</span><span class="txt"><span class="res-k">Ressource · ' + r.dur + '</span><span class="name">' + r.name + '</span></span>' + icon('next') + '</a>').join('') +
+      MOVES.filter(x => x.fam === fid && !x.base).sort((a, b) => a.lvl - b.lvl).map(base => {
+        const vars = MOVES.filter(v => v.base === base.id);
+        const open = !!session.openVar[base.id];
+        const n = c.members.filter(x => c.validations[x.id] && c.validations[x.id][base.id]).length;
+        const toggle = vars.length
+          ? '<button class="var-toggle" data-action="toggle-var" data-id="' + base.id + '" aria-expanded="' + open + '"><span class="vt-label">↳ ' + plural(vars.length, 'variante', 'variantes') + (n ? ' · ' + (vars.length > 1 ? 'ouvertes' : 'ouverte') + ' pour ' + n + '/' + c.members.length : ' ' + icon('lock')) + '</span><span class="chev">' + icon('next') + '</span></button>'
+          : '';
+        return levelRow(base) + toggle + (open ? vars.map(levelRow).join('') : '');
+      }).join('') + '</section>';
+  }).join('') + '</div>';
+  function levelRow(m){
+        const l = m.lvl;
+        const n = countMoveValidated(c, m.id);
+        const open = m.base ? c.members.filter(x => unlocked(c, x.id, m)).length : c.members.length;
+        const vid = m.youtube || m.video ? ' · <span class="has-video">' + icon('play') + 'vidéo</span>' : (m.img ? ' · schéma' : '');
+        const expert = m.expert ? ' · <span class="expert">défi expert</span>' : '';
+        const meta = m.base && !open
+          ? 'Variante · valide d\'abord ' + MOVE[m.base].name
+          : LEVELS[l].name + (m.base ? ' · variante' : '') + (c.members.length ? ' · ' + n + '/' + c.members.length + ' validé' + (n > 1 ? 's' : '') : '');
+        return '<a class="level-row' + (m.base ? ' variant' : '') + (m.base && !open ? ' locked' : '') + '" href="#defi-' + m.id + '"><span class="badge ' + LEVELS[l].cls + '">' + LEVELS[l].letter + '</span><span class="txt"><span class="name">' + m.name + '</span><span class="meta">' + meta + vid + expert + '</span></span>' + icon(m.base && !open ? 'lock' : 'next') + '</a>';
+  }
+}
+
+function modelBlock(m){
+  if (m.video) return lookPlayer(m.video, '');
+  if (m.img) return '<div class="card schema">' + m.img + '<p class="legend"><span class="lg-dot"></span>appui principal <span class="lg-light"></span>appui léger</p><p class="small">Schéma simplifié. La vidéo arrive bientôt.</p></div>';
+  if (m.youtube) return '<div class="card filmzone"><a class="btn primary big" href="' + esc(m.youtube) + '" target="_blank" rel="noopener">' + icon('yt') + ' Voir la vidéo modèle</a><p class="small">La vidéo s\'ouvre dans YouTube. Regarde-la 2 ou 3 fois, puis reviens ici pour te filmer.</p></div>';
+  return '<div class="model-empty"><div>' + icon('play') + '<p><b>Vidéo modèle bientôt ici</b></p><p class="small">Ton prof va l\'ajouter. En attendant, lis les critères et demande une démo.</p></div></div>';
+}
+function lookPlayer(src, extra){
+  return '<div class="card">' + (extra || '') + '<div class="viewers"><figure><video id="vLook" data-src="' + esc(src) + '" controls playsinline preload="metadata"' + (session.mirror ? ' class="mirror"' : '') + '></video></figure></div>' +
+    '<div class="transport"><div class="chips" role="group" aria-label="Vitesse du modèle">' + [1, 0.5].map(s => '<button class="chip" data-action="look-speed" data-s="' + s + '" aria-pressed="' + (session.lookSpeed === s) + '">×' + String(s).replace('.', ',') + '</button>').join('') + '</div>' +
+    '<button class="chip" data-action="mirror" aria-pressed="' + session.mirror + '">Miroir</button></div>' +
+    '<p class="small">Miroir : la vidéo est inversée, tu bouges du même côté que le danseur à l\'écran.</p></div>';
+}
+function safetyBox(){ return '<p class="safety"><b>Sécurité</b>Échauffe bien tes poignets, travaille sur le tapis. Ta tête ne porte jamais ton poids. Un camarade reste à côté pour parer.</p>'; }
+function filmButton(id, label){
+  return '<label class="btn hot big" for="' + id + '">' + icon('cam') + ' ' + label + '</label><input class="visually-hidden" type="file" id="' + id + '" accept="video/*" capture="environment">';
+}
+
+function viewDefi(m){
+  const c = crew(); const f = FAM[m.fam];
+  const step = session.step[m.id] || 1;
+  if (!session.member || !c.members.find(x => x.id === session.member)) session.member = c.members[0] ? c.members[0].id : null;
+  const steps = ['Regarde','Filme-toi','Compare','Valide'];
+  const panels = [stepRegarde, stepFilme, stepCompare, stepValide];
+  return '<a class="back" href="#defis">' + icon('back') + ' Tous les défis</a>' +
+  '<div class="defi-head"><span class="badge big ' + LEVELS[m.lvl].cls + '">' + LEVELS[m.lvl].letter + '</span><div class="txt"><p class="eyebrow" style="color:' + f.color + '">' + f.name + ' · niveau ' + LEVELS[m.lvl].name + '</p><h1 class="h1">' + m.name + '</h1><p class="lead">' + m.goal + '</p></div></div>' +
+  '<div class="who"><span class="label">Qui danse ?</span><div class="chips">' +
+    (c.members.length ? c.members.map(x => '<button class="chip" data-action="pick-member" data-id="' + x.id + '" aria-pressed="' + (x.id === session.member) + '">' + esc(x.name) + (c.validations[x.id] && c.validations[x.id][m.id] ? icon('check') : (unlocked(c, x.id, m) ? '' : '<span class="lockmini">' + icon('lock') + '</span>')) + '</button>').join('') : '<a class="chip" href="#carnet">+ Ajouter les membres du crew</a>') +
+  '</div></div>' +
+  (m.base && !unlocked(c, session.member, m)
+    ? '<div class="card locked-card">' + icon('lock') + '<h2 class="h2">Variante verrouillée</h2><p>' + (session.member ? esc(memberName(c, session.member)) + ' doit d\'abord valider <b>' + MOVE[m.base].name + '</b>.' : 'Valide d\'abord <b>' + MOVE[m.base].name + '</b>.') + '</p><div class="actions center"><a class="btn primary big" href="#defi-' + m.base + '">Aller au ' + MOVE[m.base].name + '</a></div></div>'
+    : '') +
+  (m.base && !unlocked(c, session.member, m) ? '' :
+  '<nav class="stepper" aria-label="Étapes du défi">' + steps.map((s, i) => '<button class="step' + (i + 1 < step ? ' done' : '') + '" data-action="step" data-step="' + (i + 1) + '"' + (i + 1 === step ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span>' + s + '</button>').join('') + '</nav>' +
+  panels[step - 1](m));
+}
+function stepRegarde(m){
+  return '<div class="split"><div>' + modelBlock(m) + '</div><div class="card"><h2 class="h2">Ce qu\'il faut réussir</h2><ol class="crit-list">' + m.criteria.map(x => '<li>' + x + '</li>').join('') + '</ol><p class="tip"><b>Astuce</b>' + m.tip + '</p>' + (m.safety ? safetyBox() : '') + '</div></div>' +
+  '<div class="actions"><button class="btn primary big" data-action="step" data-step="2">J\'ai regardé, je me filme ' + icon('next') + '</button></div>';
+}
+function stepFilme(m){
+  const has = !!session.videos['defi:' + m.id];
+  return '<div class="split"><div class="card"><h2 class="h2">Les rôles</h2><ul class="role-list">' +
+    '<li><b>Danseur</b>Fais le mouvement 2 fois de suite, sur les temps.</li>' +
+    '<li><b>Vidéaste</b>Tablette à l\'horizontale, de côté, tout le corps dans l\'écran. Ne bouge plus.</li>' +
+    '<li><b>Coach</b>Regarde un seul critère à la fois et dis-le au danseur.</li></ul></div>' +
+    '<div class="card filmzone">' + filmButton('filmInput', has ? 'Refilmer' : 'Filmer') +
+    '<p class="small">La vidéo reste sur cette tablette pendant la séance. Elle n\'est envoyée nulle part.</p>' +
+    (has ? '<button class="btn" data-action="step" data-step="3">Revoir ma vidéo ' + icon('next') + '</button>' : '') + '</div></div>';
+}
+function reviewer(key, m){
+  const url = session.videos[key];
+  if (!url) return '<div class="card filmzone"><p>Pas encore de vidéo.</p>' + filmButton('filmInput', 'Filmer') + '</div>';
+  const two = m && m.video;
+  return '<div class="card"><div class="viewers' + (two ? ' two' : '') + '">' +
+    (two ? '<figure><video id="vModel" data-src="' + esc(m.compare || m.video) + '" playsinline muted preload="auto"' + (session.mirror ? ' class="mirror"' : '') + '></video><figcaption>Modèle</figcaption><label class="visually-hidden" for="scrubModel">Position dans le modèle</label><input class="scrub" type="range" id="scrubModel" min="0" max="1000" value="0"></figure>' : '') +
+    '<figure><video id="vMine" src="' + url + '" playsinline preload="auto"></video><figcaption>Ma vidéo</figcaption><label class="visually-hidden" for="scrub">Position dans ma vidéo</label><input class="scrub" type="range" id="scrub" min="0" max="1000" value="0"></figure></div>' +
+    (two ? '<p class="small">Cale chaque vidéo au début du mouvement avec son curseur, puis lance la lecture : elles défilent ensemble.</p>' : '') +
+    '<div class="transport"><button class="btn primary" data-action="v-play" id="vPlay">' + icon('play') + ' Lecture</button>' +
+    '<button class="iconbtn" data-action="v-frame" data-d="-1" aria-label="Image précédente">' + icon('prev1') + '</button>' +
+    '<button class="iconbtn" data-action="v-frame" data-d="1" aria-label="Image suivante">' + icon('next1') + '</button>' +
+    '<div class="chips" role="group" aria-label="Vitesse">' + [1, 0.5, 0.25].map(s => '<button class="chip" data-action="v-speed" data-s="' + s + '" aria-pressed="' + (session.speed === s) + '">×' + String(s).replace('.', ',') + '</button>').join('') + '</div>' +
+    '<button class="chip" data-action="v-loop" aria-pressed="' + session.loop + '">Boucle</button>' +
+    (two ? '<button class="chip" data-action="mirror" aria-pressed="' + session.mirror + '">Miroir</button>' : '') + '</div></div>';
+}
+function stepCompare(m){
+  const key = 'defi:' + m.id;
+  const wide = m.video && session.videos[key];
+  return '<div class="' + (wide ? 'stack' : 'split') + '"><div>' + reviewer(key, m) + '</div><div class="card"><h2 class="h2">Regarde bien…</h2><ol class="crit-list">' + m.criteria.map(x => '<li>' + x + '</li>').join('') + '</ol>' +
+    '<p class="small">Astuce : passe au ralenti (×0,5) et avance image par image sur le moment clé.</p>' +
+    (m.youtube && !m.video ? '<a class="btn" href="' + esc(m.youtube) + '" target="_blank" rel="noopener">' + icon('yt') + ' Revoir le modèle</a>' : '') +
+    (session.videos[key] ? '<div class="actions">' + filmButton('filmInput', 'Refilmer') + '</div>' : '') + '</div></div>' +
+    '<div class="actions"><button class="btn primary big" data-action="step" data-step="4">J\'ai comparé, je valide ' + icon('next') + '</button></div>';
+}
+function stepValide(m){
+  const c = crew();
+  if (!session.member) return '<div class="card"><p>Ajoute d\'abord les membres du crew dans le carnet.</p><div class="actions"><a class="btn primary" href="#carnet">Ouvrir le carnet</a></div></div>';
+  const key = m.id + '|' + session.member;
+  const checks = session.checks[key] || (session.checks[key] = m.criteria.map(() => false));
+  const all = checks.every(Boolean);
+  const done = c.validations[session.member] && c.validations[session.member][m.id];
+  const next = nextMove(m);
+  const notes = c.notes.filter(n => n.member === session.member && n.move === m.id).slice(0, 3);
+  return (done ? '<div class="done-banner"><span class="badge ' + LEVELS[m.lvl].cls + '">' + LEVELS[m.lvl].letter + '</span><span>' + esc(memberName(c, session.member)) + ' a déjà validé ce niveau le ' + fmtDate(done.date) + ' (' + (done.by === 'co' ? 'co-évaluation' : 'auto-évaluation') + ').' + (next ? ' Prochain défi : <a href="#defi-' + next.id + '">' + next.name + '</a>' : '') + '</span></div>' : '') +
+  '<div class="split"><div class="card"><h2 class="h2">C\'est réussi pour ' + esc(memberName(c, session.member)) + ' ?</h2>' +
+    '<div class="who"><span class="label">Qui juge ?</span><div class="chips"><button class="chip" data-action="by" data-by="auto" aria-pressed="' + (session.by === 'auto') + '">Moi (auto-éval)</button><button class="chip" data-action="by" data-by="co" aria-pressed="' + (session.by === 'co') + '">Le coach (co-éval)</button></div></div>' +
+    '<div class="crits" data-key="' + key + '">' + m.criteria.map((x, i) => '<button class="crit" data-action="crit" data-i="' + i + '" aria-pressed="' + checks[i] + '"><span class="box">' + icon('check') + '</span>' + x + '</button>').join('') + '</div>' +
+    '<div class="actions"><button class="btn primary big" data-action="validate" id="validateBtn"' + (all ? '' : ' disabled') + '>Valider le niveau ' + LEVELS[m.lvl].name + '</button></div>' +
+    '<p class="small">Tous les critères doivent être cochés pour valider.</p></div>' +
+  '<div class="card"><h2 class="h2">Pas encore ? On ajuste.</h2><div class="field"><label for="adjust">Qu\'est-ce que je change au prochain essai ?</label><textarea id="adjust" rows="3" placeholder="ex. Je cale mieux mon coude avant de lever les pieds."></textarea></div>' +
+    '<div class="actions"><button class="btn" data-action="save-note">Noter dans le carnet</button><button class="btn hot" data-action="step" data-step="2">Retenter</button></div>' +
+    (notes.length ? '<ul class="notes">' + notes.map(n => '<li><span class="when">' + fmtDate(n.date) + '</span><br>' + esc(n.text) + '</li>').join('') + '</ul>' : '') +
+  '</div></div>';
+}
+
+/* Ressources */
+function viewRes(r){
+  const fams = r.fams.map(f => FAM[f].name).join(' & ');
+  const moves = MOVES.filter(m => r.fams.includes(m.fam) && !m.base);
+  return '<a class="back" href="#defis">' + icon('back') + ' Tous les défis</a>' +
+  '<div class="defi-head"><span class="res-ic big">' + icon('play') + '</span><div class="txt"><p class="eyebrow">Ressource complémentaire · ' + fams + ' · ' + r.dur + '</p><h1 class="h1">' + r.name + '</h1><p class="lead">' + r.desc + '</p></div></div>' +
+  '<div class="split"><div>' + lookPlayer(r.video, '') + '</div><div class="card"><h2 class="h2">Comment t\'en servir</h2><ul class="crit-list">' +
+    '<li>Repère un passage qui te plaît, puis mets-le au ralenti (×0,5).</li>' +
+    '<li>Active le Miroir pour bouger du même côté que le danseur.</li>' +
+    '<li>Garde une idée et ajoute-la à ton passage avec un « Mouvement perso ».</li></ul>' +
+    (r.adv ? '<p class="safety"><b>Sécurité</b>Certaines figures de la vidéo sont avancées. Ne les tente qu\'avec l\'accord du prof, sur le tapis, et après t\'être bien échauffé.</p>' : '') +
+    '<h2 class="h2">Les défis de ' + fams + '</h2><div class="chips">' + moves.map(m => '<a class="chip" href="#defi-' + m.id + '">' + m.name + '</a>').join('') + '</div>' +
+  '</div></div>';
+}
+
+/* Chorés */
+function viewChore(ch){
+  const c = crew(); const mode = choreMode(ch.id);
+  const step = session.step['chore-' + ch.id + '-' + mode] || 1;
+  if (!session.member || !c.members.find(x => x.id === session.member)) session.member = c.members[0] ? c.members[0].id : null;
+  const sc = soloCount(c, ch.id), unl = crewUnlocked(c, ch.id), done = c.choreos[ch.id];
+  const steps = mode === 'solo' ? ['Regarde','Filme-toi','Compare','Valide'] : ['Regarde','Filmez-vous','Compare','Validez'];
+  const panels = [choreRegarde, choreFilme, choreCompare, choreValide];
+  const head = '<a class="back" href="#defis">' + icon('back') + ' Tous les défis</a>' +
+    '<div class="defi-head"><span class="chore-num big">' + ch.num + '</span><div class="txt"><p class="eyebrow" style="color:var(--hot)">Chorée · d\'abord en solo, puis avec le crew</p><h1 class="h1">' + ch.name + '</h1><p class="lead">' + ch.goal + '</p></div></div>' +
+    '<div class="modes" role="group" aria-label="Mode">' +
+      '<button class="mode" data-action="chore-mode" data-m="solo" aria-pressed="' + (mode === 'solo') + '"><b>1 · En solo</b><small>' + sc + '/' + c.members.length + ' validé' + (sc > 1 ? 's' : '') + '</small></button>' +
+      '<button class="mode" data-action="chore-mode" data-m="crew" aria-pressed="' + (mode === 'crew') + '"><b>' + (unl ? '' : icon('lock')) + '2 · Avec le crew</b><small>' + (done ? 'validée le ' + fmtDate(done.date) : unl ? 'débloquée' : 'à débloquer') + '</small></button>' +
+    '</div>';
+  if (mode === 'crew' && !unl) {
+    return head + '<div class="card locked-card">' + icon('lock') + '<h2 class="h2">Étape crew verrouillée</h2><p>Elle se débloque quand tout le crew a validé la chorée en solo (' + sc + '/' + c.members.length + ').</p>' +
+      '<div class="chips" style="justify-content:center">' + c.members.map(x => '<span class="chip' + (soloDone(c, ch.id, x.id) ? ' chip-ok' : '') + '">' + (soloDone(c, ch.id, x.id) ? icon('check') : '<span class="lockmini">' + icon('lock') + '</span>') + esc(x.name) + '</span>').join('') + '</div>' +
+      '<div class="actions center"><button class="btn primary big" data-action="chore-mode" data-m="solo">Passer en solo</button></div></div>';
+  }
+  const who = mode === 'solo' ? '<div class="who"><span class="label">Qui danse ?</span><div class="chips">' +
+    (c.members.length ? c.members.map(x => '<button class="chip" data-action="pick-member" data-id="' + x.id + '" aria-pressed="' + (x.id === session.member) + '">' + esc(x.name) + (soloDone(c, ch.id, x.id) ? icon('check') : '') + '</button>').join('') : '<a class="chip" href="#carnet">+ Ajouter les membres du crew</a>') +
+    '</div></div>' : '';
+  return head + who +
+    '<nav class="stepper" aria-label="Étapes de la chorée">' + steps.map((s, i) => '<button class="step' + (i + 1 < step ? ' done' : '') + '" data-action="step" data-step="' + (i + 1) + '"' + (i + 1 === step ? ' aria-current="step"' : '') + '><span class="n">' + (i + 1) + '</span>' + s + '</button>').join('') + '</nav>' +
+    panels[step - 1](ch, mode);
+}
+function choreRegarde(ch, mode){
+  const cur = session.choreView[ch.id] || ch.views[0].id;
+  const v = ch.views.find(x => x.id === cur) || ch.views[0];
+  const crit = mode === 'solo' ? ch.solo : ch.criteria;
+  const tabs = ch.views.length > 1 ? '<div class="chips" role="group" aria-label="Vue">' + ch.views.map(x => '<button class="chip" data-action="chore-view" data-v="' + x.id + '" aria-pressed="' + (x.id === v.id) + '">' + x.label + '</button>').join('') + '</div>' : '';
+  return '<div class="split"><div>' + lookPlayer(v.video, tabs) + '</div><div class="card"><h2 class="h2">' + (mode === 'solo' ? 'Ce que tu dois réussir' : 'Ce que le crew doit réussir') + '</h2><ol class="crit-list">' + crit.map(x => '<li>' + x + '</li>').join('') + '</ol><p class="tip"><b>Astuce</b>' + ch.tip + '</p>' +
+    (ch.adv ? '<p class="safety"><b>Sécurité</b>Certains passages au sol sont avancés. Ne les tente qu\'avec l\'accord du prof, sur le tapis, et adapte-les si besoin.</p>' : '') + '</div></div>' +
+  '<div class="actions"><button class="btn primary big" data-action="step" data-step="2">' + (mode === 'solo' ? 'Je la connais, je me filme ' : 'On la connaît, on se filme ') + icon('next') + '</button></div>';
+}
+function choreFilme(ch, mode){
+  const has = !!session.videos[ctxKey(route())];
+  const roles = mode === 'solo'
+    ? '<li><b>Danseur</b>Danse la chorée en entier, sur la musique.</li><li><b>Vidéaste</b>Tablette à l\'horizontale, de face, tout le corps dans l\'écran. Ne bouge plus.</li><li><b>Coach</b>Regarde un seul critère à la fois et dis-le au danseur.</li>'
+    : '<li><b>Danseurs</b>Tout le crew danse la chorée ensemble, en ligne face à la tablette.</li><li><b>Vidéaste</b>Tablette à l\'horizontale, de face, tout le groupe dans l\'écran. Ne bouge plus.</li><li><b>Coach</b>Regarde si tout le monde est synchro. S\'il manque un danseur, c\'est le coach qui filme.</li>';
+  return '<div class="split"><div class="card"><h2 class="h2">Les rôles</h2><ul class="role-list">' + roles + '</ul></div>' +
+    '<div class="card filmzone">' + filmButton('filmInput', has ? 'Refilmer' : (mode === 'solo' ? 'Filmer' : 'Filmer le crew')) +
+    '<p class="small">La vidéo reste sur cette tablette pendant la séance. Elle n\'est envoyée nulle part.</p>' +
+    (has ? '<button class="btn" data-action="step" data-step="3">Revoir la vidéo ' + icon('next') + '</button>' : '') + '</div></div>';
+}
+function choreCompare(ch, mode){
+  const key = ctxKey(route());
+  const wide = !!session.videos[key];
+  const crit = mode === 'solo' ? ch.solo : ch.criteria;
+  return '<div class="' + (wide ? 'stack' : 'split') + '"><div>' + reviewer(key, {video:ch.compare}) + '</div><div class="card"><h2 class="h2">Regarde bien…</h2><ol class="crit-list">' + crit.map(x => '<li>' + x + '</li>').join('') + '</ol>' +
+    '<p class="small">Astuce : cale les deux vidéos sur le premier mouvement, puis lance au ralenti (×0,5).</p>' +
+    (wide ? '<div class="actions">' + filmButton('filmInput', 'Refilmer') + '</div>' : '') + '</div></div>' +
+    '<div class="actions"><button class="btn primary big" data-action="step" data-step="4">J\'ai comparé, je valide ' + icon('next') + '</button></div>';
+}
+function choreValide(ch, mode){
+  const c = crew();
+  if (mode === 'solo') {
+    if (!session.member) return '<div class="card"><p>Ajoute d\'abord les membres du crew dans le carnet.</p><div class="actions"><a class="btn primary" href="#carnet">Ouvrir le carnet</a></div></div>';
+    const key = 'chore|' + ch.id + '|solo|' + session.member;
+    const checks = session.checks[key] || (session.checks[key] = ch.solo.map(() => false));
+    const d = soloDone(c, ch.id, session.member) && c.choreSolo[ch.id][session.member];
+    return (d ? '<div class="done-banner"><span class="chore-num">' + ch.num + '</span><span>' + esc(memberName(c, session.member)) + ' a validé la chorée en solo le ' + fmtDate(d.date) + '.</span></div>' : '') +
+    '<div class="card"><h2 class="h2">C\'est réussi pour ' + esc(memberName(c, session.member)) + ' ?</h2>' +
+      '<div class="who"><span class="label">Qui juge ?</span><div class="chips"><button class="chip" data-action="by" data-by="auto" aria-pressed="' + (session.by === 'auto') + '">Moi (auto-éval)</button><button class="chip" data-action="by" data-by="co" aria-pressed="' + (session.by === 'co') + '">Le coach (co-éval)</button></div></div>' +
+      '<div class="crits" data-key="' + key + '">' + ch.solo.map((x, i) => '<button class="crit" data-action="crit" data-i="' + i + '" aria-pressed="' + checks[i] + '"><span class="box">' + icon('check') + '</span>' + x + '</button>').join('') + '</div>' +
+      '<div class="actions"><button class="btn primary big" data-action="validate-chore" id="validateBtn"' + (checks.every(Boolean) ? '' : ' disabled') + '>Valider en solo</button><button class="btn hot" data-action="step" data-step="2">Retenter</button></div>' +
+      '<p class="small">Quand tout le crew l\'a validée en solo, l\'étape « Avec le crew » se débloque.</p></div>';
+  }
+  const key = 'chore|' + ch.id + '|crew';
+  const checks = session.checks[key] || (session.checks[key] = ch.criteria.map(() => false));
+  const done = c.choreos[ch.id];
+  return (done ? '<div class="done-banner"><span class="chore-num">' + ch.num + '</span><span>Le crew a validé cette chorée le ' + fmtDate(done.date) + ' (' + (CHORE_BY[done.by] || '') + ').</span></div>' : '') +
+  '<div class="card"><h2 class="h2">Le crew a-t-il réussi ?</h2>' +
+    '<div class="who"><span class="label">Qui juge ?</span><div class="chips">' + Object.keys(CHORE_BY).map(k => '<button class="chip" data-action="chore-by" data-by="' + k + '" aria-pressed="' + (session.choreBy === k) + '">' + CHORE_BY[k] + '</button>').join('') + '</div></div>' +
+    '<div class="crits" data-key="' + key + '">' + ch.criteria.map((x, i) => '<button class="crit" data-action="crit" data-i="' + i + '" aria-pressed="' + checks[i] + '"><span class="box">' + icon('check') + '</span>' + x + '</button>').join('') + '</div>' +
+    '<div class="actions"><button class="btn primary big" data-action="validate-chore" id="validateBtn"' + (checks.every(Boolean) ? '' : ' disabled') + '>Valider la chorée du crew</button><button class="btn hot" data-action="step" data-step="2">Retenter</button></div>' +
+    '<p class="small">Tous les critères doivent être cochés pour valider.</p></div>';
+}
+const CHORE_BY = {crew:'Le crew (auto-éval)', autre:'Un autre crew', prof:'Le prof'};
+
+/* Passage */
+function defaultPassage(){
+  return {id:null, name:'Notre premier passage', mode:'solo', bpm:110, blocks:[
+    {fam:'toprock', move:'Indian step', n:2, proc:'Unisson'},
+    {fam:'descente', move:'Descente genoux & glissade', n:1, proc:'Unisson'},
+    {fam:'footwork', move:'3-step', n:2, proc:'Canon'},
+    {fam:'freeze', move:'Baby freeze', n:1, proc:'Unisson'},
+    {fam:'sortie', move:'Retour debout', n:1, proc:'Unisson'}]};
+}
+function isPerso(b){ return b.move === 'Mouvement perso' || b.move === 'Sortie perso'; }
+function blockLabel(b){ return isPerso(b) && b.custom ? b.custom : b.move; }
+function blockOptions(fam){ return fam === 'sortie' ? SORTIES : MOVES.filter(m => m.fam === fam).map(m => m.name).concat(['Mouvement perso']); }
+function viewPassage(){
+  const c = crew();
+  if (!session.draft) session.draft = c.passages[0] ? clone(c.passages[0]) : defaultPassage();
+  const d = session.draft;
+  const total = d.blocks.reduce((s, b) => s + b.n, 0);
+  const secs = Math.round(total * 8 * 60 / d.bpm);
+  let start = 1;
+  const rows = d.blocks.map((b, i) => {
+    const f = FAM[b.fam]; const from = start; start += b.n;
+    const opts0 = blockOptions(b.fam); const opts = opts0.includes(b.move) ? opts0 : [b.move].concat(opts0);
+    return '<li class="block" style="--famc:' + f.color + '"><div class="b-tag"><b>' + f.name + '</b><small>8 n°' + from + (b.n > 1 ? ' à ' + (from + b.n - 1) : '') + '</small></div>' +
+      '<div class="b-main"><label class="visually-hidden" for="bm-' + i + '">Mouvement</label><select id="bm-' + i + '" data-field="move" data-i="' + i + '">' + opts.map(o => '<option' + (o === b.move ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>' +
+      (d.mode === 'groupe' ? '<label class="visually-hidden" for="bp-' + i + '">Procédé</label><select id="bp-' + i + '" data-field="proc" data-i="' + i + '">' + PROCEDES.map(o => '<option' + (o === b.proc ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>' : '') + '</div>' +
+      '<div class="b-ctrl"><div class="counter" role="group" aria-label="Nombre de 8"><button class="iconbtn" data-action="b-n" data-i="' + i + '" data-d="-1" aria-label="Un 8 de moins"' + (b.n <= 1 ? ' disabled' : '') + '>−</button><span><b>' + b.n + '</b>×8</span><button class="iconbtn" data-action="b-n" data-i="' + i + '" data-d="1" aria-label="Un 8 de plus"' + (b.n >= 4 ? ' disabled' : '') + '>+</button></div>' +
+      '<button class="iconbtn" data-action="b-move" data-i="' + i + '" data-d="-1" aria-label="Monter le bloc"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button class="iconbtn" data-action="b-move" data-i="' + i + '" data-d="1" aria-label="Descendre le bloc"' + (i === d.blocks.length - 1 ? ' disabled' : '') + '>↓</button>' +
+      '<button class="iconbtn danger" data-action="b-del" data-i="' + i + '" aria-label="Supprimer le bloc">✕</button></div>' +
+      (isPerso(b) ? '<div class="b-perso"><div class="field grow"><label for="bc-' + i + '">Nom de ton mouvement</label><input type="text" id="bc-' + i + '" data-custom="' + i + '" value="' + esc(b.custom || '') + '" maxlength="28" placeholder="ex. Le tourbillon de Max"></div>' +
+        (b.clip
+          ? '<div class="clipbox"><video class="clip" data-clip="' + esc(b.clip) + '" playsinline controls preload="metadata"></video><div class="actions"><label class="btn" for="bclip-' + i + '">' + icon('cam') + ' Remplacer</label><button class="btn" data-action="clip-del" data-i="' + i + '">Retirer</button></div></div>'
+          : '<label class="btn hot" for="bclip-' + i + '">' + icon('cam') + ' Ajouter un extrait vidéo</label>') +
+        '<input class="visually-hidden" type="file" id="bclip-' + i + '" data-clip-for="' + i + '" accept="video/*"></div>' : '') +
+      '</li>';
+  }).join('');
+  const checklist = d.mode === 'groupe'
+    ? ['Tout le monde connaît l\'ordre des blocs','On utilise au moins 2 procédés différents','Chaque bloc démarre sur un 1','Début et fin dans une formation claire']
+    : ['Je sais par quoi je commence et par quoi je finis','Chaque bloc démarre sur un 1','Mon freeze est tenu au moins 2 temps','Je salue mon adversaire à la fin'];
+  return '<div class="pagehead"><h1 class="tape green">Mon passage</h1><p>Construis ton enchaînement bloc par bloc. Un bloc dure un ou plusieurs 8 (un 8 = huit temps de musique).</p></div>' +
+  (c.passages.length ? '<div class="chips">' + c.passages.map(p => '<button class="chip" data-action="open-passage" data-id="' + p.id + '" aria-pressed="' + (p.id === d.id) + '">' + esc(p.name) + '</button>').join('') + '<button class="chip" data-action="new-passage">+ Nouveau passage</button></div>' : '') +
+  '<div class="card"><div class="row"><div class="field grow"><label for="p-name">Nom du passage</label><input type="text" id="p-name" value="' + esc(d.name) + '" maxlength="30"></div>' +
+    '<div class="field"><span class="label">Pour</span><div class="chips"><button class="chip" data-action="p-mode" data-mode="solo" aria-pressed="' + (d.mode === 'solo') + '">Solo (battle)</button><button class="chip" data-action="p-mode" data-mode="groupe" aria-pressed="' + (d.mode === 'groupe') + '">Groupe (chorégraphie)</button></div></div></div>' +
+    '<div class="timeline" role="img" aria-label="Frise du passage">' + d.blocks.map(b => '<span style="--n:' + b.n + ';--famc:' + FAM[b.fam].color + '"><i>' + FAM[b.fam].name + '</i></span>').join('') + '</div>' +
+    '<p class="summary"><b>' + total + ' × 8 temps</b><span>soit environ <b>' + secs + ' s</b> sur une musique à</span><span class="bpm"><button class="iconbtn" data-action="bpm" data-d="-5" aria-label="Tempo plus lent">−</button><span>' + d.bpm + ' BPM</span><button class="iconbtn" data-action="bpm" data-d="5" aria-label="Tempo plus rapide">+</button></span></p></div>' +
+  '<ol class="blocks">' + (rows || '<li class="empty-note">Ajoute un premier bloc ci-dessous.</li>') + '</ol>' +
+  '<div class="card"><span class="label">Ajouter un bloc</span><div class="chips">' + BLOCK_FAMS.map(id => '<button class="chip fam-chip" style="--famc:' + FAM[id].color + '" data-action="add-block" data-fam="' + id + '">+ ' + FAM[id].name + '</button>').join('') + '</div></div>' +
+  '<div class="actions"><button class="btn primary big" data-action="save-passage">Enregistrer</button><a class="btn big" href="#filmer">' + icon('cam') + ' Filmer le passage</a>' + (d.id ? '<button class="btn" data-action="del-passage">Supprimer</button>' : '') + '</div>' +
+  '<div class="card checklist"><h2 class="h2">Avant de présenter</h2><ul>' + checklist.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+}
+function viewFilmer(){
+  return '<a class="back" href="#passage">' + icon('back') + ' Mon passage</a><div class="pagehead"><h1 class="tape green">Filmer le passage</h1><p>Filmez le passage en entier, puis revoyez-le ensemble au ralenti.</p></div>' +
+  '<div class="split"><div>' + reviewer('libre', null) + '</div><div class="card"><h2 class="h2">On regarde quoi ?</h2><ul class="crit-list">' +
+  '<li>Chaque bloc démarre-t-il sur le 1 ?</li><li>Les enchaînements sont-ils fluides, sans pause ?</li><li>Les freezes sont-ils tenus ?</li><li>Le début et la fin sont-ils clairs ?</li></ul>' +
+  (session.videos['libre'] ? '<div class="actions">' + filmButton('filmInput', 'Refilmer') + '</div>' : '') + '</div></div>';
+}
+
+/* Battle */
+const DEFI_CARDS = [
+  {id:'freeze', t:'Freeze final', d:'Termine ton passage par un freeze tenu 2 temps.'},
+  {id:'sol', t:'Tout au sol', d:'Enchaîne au moins 2 × 8 de footwork sans te relever.'},
+  {id:'ralenti', t:'Ralenti', d:'Danse 1 × 8 au ralenti, puis reprends à vitesse normale.'},
+  {id:'echo', t:'Écho', d:'Reprends un mouvement de ton adversaire et transforme-le à ta façon.'},
+  {id:'stop', t:'Stop sur le 1', d:'Marque un arrêt net, pile sur un 1.'},
+  {id:'duo', t:'Duo', d:'Appelle un partenaire de ton camp pour danser 1 × 8 avec toi.'},
+  {id:'hautbas', t:'Haut, bas, haut', d:'Passe du debout au sol, puis reviens debout pendant ton passage.'},
+  {id:'variante', t:'Variante', d:'Place une variante que tu as débloquée dans les Défis.'},
+  {id:'toprock', t:'Toprock d\'abord', d:'Fais 2 × 8 de toprock avant de descendre au sol.'},
+  {id:'directions', t:'4 directions', d:'Danse face aux 4 côtés de la salle pendant ton passage.'}
+];
+const JOKERS = [
+  {id:'time', t:'+10 secondes', d:'Ajoute 10 s à ton passage.'},
+  {id:'redraw', t:'Nouvelle carte', d:'Change ta carte défi.'},
+  {id:'replay', t:'On rejoue', d:'Recommence ton passage depuis le début.'},
+  {id:'double', t:'Double bonus', d:'Si tu relèves ton défi, il rapporte 2 points.'},
+  {id:'judge', t:'Juge surprise', d:'Le prof devient un juge de plus pour le vote.'}
+];
+const CARD = Object.fromEntries(DEFI_CARDS.map(x => [x.id, x]));
+const JOKER = Object.fromEntries(JOKERS.map(x => [x.id, x]));
+function shuffle(arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function defaultBattle(){ return {phase:'setup', format:'crew', a:'', b:'', rounds:2, secs:45, judges:3, turn:0, first:'a', remaining:45, running:false, endAt:0, votes:[],
+  cards:true, deck:[], card:null, bonus:{a:0, b:0}, jokers:{a:[], b:[]}, extraJudge:0}; }
+function battleTotals(B){
+  const va = B.votes.filter(v => v === 'a').length, vb = B.votes.filter(v => v === 'b').length;
+  const ta = va + (B.bonus ? B.bonus.a : 0), tb = vb + (B.bonus ? B.bonus.b : 0);
+  const win = ta > tb ? 'a' : tb > ta ? 'b' : (va > vb ? 'a' : vb > va ? 'b' : null);
+  return {va, vb, ta, tb, win};
+}
+function sideName(B, s){ return (s === 'a' ? B.a : B.b) || (s === 'a' ? 'Camp A' : 'Camp B'); }
+function currentSide(B){ return B.turn % 2 === 0 ? B.first : (B.first === 'a' ? 'b' : 'a'); }
+function viewBattle(){
+  const B = session.battle || (session.battle = defaultBattle());
+  if (B.phase === 'setup') {
+    const c = crew();
+    if (!B.a && c) B.a = c.name;
+    const opt = (act, val, cur, label) => '<button class="chip" data-action="' + act + '" data-v="' + val + '" aria-pressed="' + (cur === val) + '">' + label + '</button>';
+    return '<div class="pagehead"><h1 class="tape hot">Battle</h1><p>Deux camps, des passages chronométrés, puis les juges tranchent.</p></div>' +
+    '<div class="card"><div class="field"><span class="label">Format</span><div class="chips">' + opt('bt-format', 'solo', B.format, '1 contre 1') + opt('bt-format', 'crew', B.format, 'Crew contre crew') + '</div></div>' +
+      '<div class="row"><div class="field grow"><label for="bt-a">Camp A</label><input type="text" id="bt-a" value="' + esc(B.a) + '" maxlength="24" placeholder="Camp A"></div><div class="field grow"><label for="bt-b">Camp B</label><input type="text" id="bt-b" value="' + esc(B.b) + '" maxlength="24" placeholder="Camp B"></div></div>' +
+      '<div class="row"><div class="field"><span class="label">Rounds</span><div class="chips">' + [1,2,3].map(n => opt('bt-rounds', n, B.rounds, String(n))).join('') + '</div></div>' +
+      '<div class="field"><span class="label">Temps par passage</span><div class="chips">' + [30,45,60].map(n => opt('bt-secs', n, B.secs, n + ' s')).join('') + '</div></div>' +
+      '<div class="field"><span class="label">Juges</span><div class="chips">' + [1,3,5].map(n => opt('bt-judges', n, B.judges, String(n))).join('') + '</div></div>' +
+      '<div class="field"><span class="label">Cartes spéciales</span><div class="chips"><button class="chip" data-action="bt-cards" data-v="1" aria-pressed="' + B.cards + '">Avec cartes</button><button class="chip" data-action="bt-cards" data-v="0" aria-pressed="' + !B.cards + '">Sans cartes</button></div></div></div>' +
+      '<div class="actions"><button class="btn hot big" data-action="bt-start">Lancer la battle</button></div></div>' +
+    (B.cards ? '<div class="card"><h2 class="h2">Les cartes spéciales</h2><ul class="judge-crit">' +
+      '<li><b>Carte défi</b>Avant chaque passage, le danseur tire une carte avec une contrainte. Défi relevé : +1 point au vote.</li>' +
+      '<li><b>Jokers</b>Chaque camp reçoit 2 jokers au hasard, à jouer une seule fois pendant son passage.</li></ul></div>' : '') +
+    '<div class="card"><h2 class="h2">Ce que regardent les juges</h2><ul class="judge-crit">' +
+      '<li><b>Musicalité</b>Le danseur est sur les temps et joue avec la musique.</li>' +
+      '<li><b>Technique</b>Les mouvements sont maîtrisés, les freezes tenus.</li>' +
+      '<li><b>Originalité</b>Du style perso, des idées à soi.</li>' +
+      '<li><b>Respect</b>On encourage, on ne touche pas l\'adversaire, on salue à la fin.</li></ul></div>';
+  }
+  if (B.phase === 'live') {
+    const total = B.rounds * 2; const cur = currentSide(B);
+    const round = Math.floor(B.turn / 2) + 1; const last = B.turn === total - 1;
+    const star = s2 => B.cards && B.bonus[s2] ? '<span class="bonus">+' + B.bonus[s2] + ' bonus</span>' : '';
+    const cardZone = !B.cards ? '' : (B.card
+      ? '<div class="dcard' + (B.card.fresh ? ' flip' : '') + '"><span class="dcard-k">Carte défi' + (B.card.double ? ' · bonus ×2' : '') + '</span><b>' + CARD[B.card.id].t + '</b><p>' + CARD[B.card.id].d + '</p></div>'
+      : '<div class="actions center"><button class="btn hot big" data-action="card-draw">Tirer la carte défi</button></div>');
+    const jk = !B.cards ? '' : '<div class="jokers"><span class="label">Jokers de ' + esc(sideName(B, cur)) + '</span><div class="joker-list">' +
+      (B.jokers[cur].length ? B.jokers[cur].map(j => { const off = (j === 'redraw' || j === 'double') && (!B.card || (j === 'double' && B.card.double)); return '<button class="joker" data-action="joker" data-j="' + j + '"' + (off ? ' disabled' : '') + '><b>' + JOKER[j].t + '</b><small>' + JOKER[j].d + '</small></button>'; }).join('') : '<p class="empty-note">Plus de joker pour ce camp.</p>') + '</div></div>';
+    if (B.card) B.card.fresh = false;
+    return '<div class="scoreboard"><div class="side' + (cur === 'a' ? ' active' : '') + '">' + esc(sideName(B, 'a')) + star('a') + '</div><div class="vs">VS</div><div class="side' + (cur === 'b' ? ' active' : '') + '">' + esc(sideName(B, 'b')) + star('b') + '</div></div>' +
+    '<p class="turninfo">Round ' + round + '/' + B.rounds + ' · passage ' + (B.turn + 1) + '/' + total + '<br><b>À ' + esc(sideName(B, cur)) + ' de danser</b></p>' +
+    cardZone +
+    '<div class="timer" id="timer" role="timer" aria-live="off"></div>' +
+    '<div class="actions center"><button class="btn primary big" data-action="t-toggle" id="tBtn">' + (B.running ? icon('pause') + ' Pause' : icon('play') + ' Lancer le chrono') + '</button><button class="btn big" data-action="t-next">' + (last ? 'Passer au vote' : 'Passage suivant') + ' ' + icon('next') + '</button></div>' +
+    jk + '<div class="actions center">' + (B.turn === 0 && !B.running && B.remaining === B.secs ? '<button class="btn" data-action="t-flip">Tirer au sort qui commence</button>' : '') + '<button class="btn" data-action="t-reset">Recommencer ce passage</button><button class="btn" data-action="bt-quit">Arrêter la battle</button></div>';
+  }
+  const nJ = B.votes.length;
+  const done = B.votes.filter(Boolean).length === nJ;
+  const T = battleTotals(B);
+  const line = s2 => esc(sideName(B, s2)) + ' : ' + plural(s2 === 'a' ? T.va : T.vb, 'vote', 'votes') + (B.cards ? ' + ' + B.bonus[s2] + ' bonus = <b>' + (s2 === 'a' ? T.ta : T.tb) + '</b>' : '');
+  return '<div class="pagehead"><h1 class="tape hot">Le vote</h1><p>Au signal « 3, 2, 1, jugez ! », chaque juge pointe le camp gagnant. Puis touchez son choix ci-dessous.</p></div>' +
+  '<div class="card votes">' + Array.from({length:nJ}).map((_, j) => '<div class="judge-row"><span class="jl">' + (j < B.judges ? 'Juge ' + (j + 1) : 'Juge surprise') + '</span><button class="vote" data-action="vote" data-j="' + j + '" data-side="a" aria-pressed="' + (B.votes[j] === 'a') + '">' + esc(sideName(B, 'a')) + '</button><button class="vote" data-action="vote" data-j="' + j + '" data-side="b" aria-pressed="' + (B.votes[j] === 'b') + '">' + esc(sideName(B, 'b')) + '</button></div>').join('') +
+  (done ? '<p class="small tally">' + line('a') + '<br>' + line('b') + '</p>' + (T.win ? '<p class="result">Victoire : ' + esc(sideName(B, T.win)) + '</p>' : '<p class="result">Égalité parfaite ! Un dernier passage de 30 s chacun, puis revotez.</p><div class="actions center"><button class="btn" data-action="bt-revote">Revoter</button></div>') : '') +
+  '<div class="actions">' + (crew() ? '<button class="btn hot big" data-action="bt-save"' + (done && T.win ? '' : ' disabled') + '>Enregistrer dans le carnet</button>' : '') + '<button class="btn" data-action="bt-new">Nouvelle battle</button></div></div>';
+}
+
+/* Carnet */
+function viewCarnet(){
+  const c = crew();
+  const prog = c.members.length
+    ? '<div class="prog-wrap"><table class="prog"><thead><tr><th>Membre</th>' + DEFI_FAMS.map(f => '<th>' + FAM[f].name + '</th>').join('') + '</tr></thead><tbody>' +
+      c.members.map(mb => '<tr><td>' + esc(mb.name) + '</td>' + DEFI_FAMS.map(f => { const l = memberBest(c, mb.id, f); return '<td>' + (l ? '<span class="badge ' + LEVELS[l].cls + '" title="' + LEVELS[l].name + '">' + LEVELS[l].letter + '</span>' : '<span class="badge none" title="Pas encore">·</span>') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>'
+    : '<p class="empty-note">Ajoutez les membres du crew pour suivre leur progression.</p>';
+  return '<div class="pagehead"><h1 class="tape violet">Carnet du crew</h1></div>' +
+  '<div class="grid2"><section class="card"><p class="eyebrow">' + esc(c.classe) + ' · groupe ' + esc(c.num) + '</p><h2 class="crewname">' + esc(c.name) + '</h2>' +
+    '<div class="members">' + c.members.map(mb => '<span class="member">' + esc(mb.name) + '<button data-action="del-member" data-id="' + mb.id + '" aria-label="Retirer ' + esc(mb.name) + '">✕</button></span>').join('') + '</div>' +
+    '<div class="addline"><label class="visually-hidden" for="m-add">Prénom ou pseudo</label><input type="text" id="m-add" placeholder="Prénom ou pseudo" maxlength="20"><button class="btn" data-action="add-member">Ajouter</button></div></section>' +
+  '<section class="card"><h2 class="h2">Progression</h2>' + prog + '<p class="small">B Bronze · A Argent · O Or (meilleur niveau validé par famille)</p>' +
+    '<div class="who"><span class="label">Chorés</span><div class="chips">' + CHOREOS.map(ch => '<span class="chip' + (c.choreos[ch.id] ? ' chip-ok' : '') + '">' + (c.choreos[ch.id] ? icon('check') + ch.name + ' · crew' : ch.name + ' · solo ' + soloCount(c, ch.id) + '/' + c.members.length) + '</span>').join('') + '</div></div></section></div>' +
+  '<section class="card"><h2 class="h2">Bilan de séance</h2><div class="field"><span class="label">Comment s\'est passée la séance ?</span><div class="moods">' + MOODS.map(m => '<button class="mood" data-action="mood" data-id="' + m.id + '" aria-pressed="' + (session.mood === m.id) + '"><span>' + m.e + '</span>' + m.l + '</button>').join('') + '</div></div>' +
+    '<div class="grid2"><div class="field"><label for="j-ok">Aujourd\'hui, on a réussi…</label><textarea id="j-ok" rows="2"></textarea></div><div class="field"><label for="j-block">Ce qui nous bloque encore…</label><textarea id="j-block" rows="2"></textarea></div></div>' +
+    '<div class="field"><label for="j-goal">Notre objectif pour la prochaine séance…</label><textarea id="j-goal" rows="2"></textarea></div>' +
+    '<div class="actions"><button class="btn primary big" data-action="save-journal">Enregistrer le bilan</button></div>' +
+    (c.journal.length ? '<ul class="entries">' + c.journal.map(j => { const md = MOODS.find(m => m.id === j.mood); return '<li><span class="when">' + fmtDate(j.date) + (md ? ' · ' + md.e + ' ' + md.l : '') + '</span>' + (j.ok ? '<span><b>Réussi :</b> ' + esc(j.ok) + '</span>' : '') + (j.block ? '<span><b>Bloque :</b> ' + esc(j.block) + '</span>' : '') + (j.goal ? '<span><b>Objectif :</b> ' + esc(j.goal) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
+  '</section>' +
+  '<div class="grid2"><section class="card"><h2 class="h2">Nos passages</h2>' + (c.passages.length ? '<ul class="entries">' + c.passages.map(p => '<li><a href="#passage" data-action="open-passage" data-id="' + p.id + '"><b>' + esc(p.name) + '</b></a><span class="small">' + (p.mode === 'groupe' ? 'Groupe' : 'Solo') + ' · ' + p.blocks.reduce((s, b) => s + b.n, 0) + ' × 8 temps</span></li>').join('') + '</ul>' : '<p class="empty-note">Aucun passage enregistré.</p>') + '</section>' +
+  '<section class="card"><h2 class="h2">Nos battles</h2>' + (c.battles.length ? '<ul class="entries">' + c.battles.map(b => '<li><span class="when">' + fmtDate(b.date) + '</span><span>' + esc(b.a) + ' vs ' + esc(b.b) + '</span><span><b>Victoire : ' + esc(b.winner) + '</b> (' + b.score + ')</span></li>').join('') + '</ul>' : '<p class="empty-note">Aucune battle enregistrée.</p>') + '</section></div>' +
+  (c.notes.length ? '<section class="card"><h2 class="h2">Nos ajustements</h2><ul class="notes">' + c.notes.slice(0, 12).map(n => '<li><span class="when">' + fmtDate(n.date) + ' · ' + esc(memberName(c, n.member)) + ' · ' + esc(MOVE[n.move] ? MOVE[n.move].name : '') + '</span><br>' + esc(n.text) + '</li>').join('') + '</ul></section>' : '') +
+  '<section class="card"><h2 class="h2">Envoyer au prof</h2><p>Montre les QR codes à la tablette du prof : il récupère tout votre carnet (progression, chorées, bilans, passages, battles). Les vidéos restent sur cette tablette.' + (c.lastExport ? ' Dernier envoi le ' + fmtDateTime(c.lastExport) + '.' : '') + '</p>' +
+    '<div class="actions"><button class="btn primary big" data-action="qr-export">Envoyer au prof (QR code)</button></div></section>' +
+  '<div class="actions"><button class="btn" data-action="copy-report">Copier le bilan pour le prof</button><button class="btn" data-action="switch-crew">Changer de crew</button></div>';
+}
+
+/* ---------- Compteur de 8 (accueil) ---------- */
+let tickTimer = null;
+function startTicker(){
+  const el = $('#count8'); if (!el) return;
+  const bs = Array.from(el.children);
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { bs[0].classList.add('accent'); bs[4].classList.add('accent'); return; }
+  let i = 0;
+  tickTimer = setInterval(() => { bs.forEach((b, k) => b.classList.toggle('on', k === i)); i = (i + 1) % 8; }, 545);
+}
+function stopTicker(){ if (tickTimer) { clearInterval(tickTimer); tickTimer = null; } }
+
+/* ---------- Lecteur vidéo ---------- */
+function vids(){ return ['vMine','vModel'].map(id => document.getElementById(id)).filter(Boolean); }
+function wireVideo(){
+  const mine = $('#vMine'), scrub = $('#scrub');
+  vids().forEach(v => { v.playbackRate = session.speed; v.loop = session.loop; });
+  mine.addEventListener('timeupdate', () => { if (mine.duration) scrub.value = Math.round(mine.currentTime / mine.duration * 1000); });
+  const model = $('#vModel'), sm = $('#scrubModel');
+  if (model && sm) model.addEventListener('timeupdate', () => { if (model.duration) sm.value = Math.round(model.currentTime / model.duration * 1000); });
+  mine.addEventListener('play', paintPlay); mine.addEventListener('pause', paintPlay); mine.addEventListener('ended', paintPlay);
+}
+function paintPlay(){
+  const mine = $('#vMine'), b = $('#vPlay'); if (!mine || !b) return;
+  b.innerHTML = mine.paused ? icon('play') + ' Lecture' : icon('pause') + ' Pause';
+}
+function togglePlay(){
+  const vs = vids(); if (!vs.length) return;
+  const paused = vs[0].paused;
+  vs.forEach(v => { if (paused) { v.playbackRate = session.speed; const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); });
+}
+function seekRatio(v, r){ if (v && v.duration) { v.pause(); v.currentTime = r * v.duration; } }
+function frame(d){ vids().forEach(v => { v.pause(); v.currentTime = Math.max(0, Math.min((v.duration || 0), v.currentTime + d / 30)); }); }
+
+/* ---------- Chrono de battle ---------- */
+let battleTimer = null, audioCtx = null;
+function beep(freq, dur){
+  try {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.type = 'square'; g.gain.value = 0.08;
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+function fmtTime(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function paintTimer(){
+  const B = session.battle, el = $('#timer'); if (!B || !el) return;
+  el.textContent = fmtTime(B.remaining);
+  el.classList.toggle('warn', B.remaining <= 10);
+}
+function tick(){
+  const B = session.battle; if (!B || !B.running) return;
+  const before = Math.ceil(B.remaining);
+  B.remaining = Math.max(0, (B.endAt - Date.now()) / 1000);
+  const now = Math.ceil(B.remaining);
+  if (now !== before && now <= 3 && now > 0) beep(660, 0.12);
+  if (B.remaining <= 0) {
+    B.running = false; clearInterval(battleTimer); battleTimer = null; beep(440, 0.7);
+    const el = $('#timer'); if (el) { el.classList.remove('over'); void el.offsetWidth; el.classList.add('over'); }
+    const b = $('#tBtn'); if (b) b.innerHTML = icon('play') + ' Lancer le chrono';
+  }
+  paintTimer();
+}
+function stopBattleTimer(){ if (battleTimer) { clearInterval(battleTimer); battleTimer = null; } if (session.battle) session.battle.running = false; }
+
+/* ---------- Hors ligne (version hébergée uniquement) ---------- */
+const OFFLINE_BUILD = true;
+const APP_VERSION = 'v12';
+const VIDEO_CACHE = 'cypher-videos-v1', FONT_CACHE = 'cypher-fonts-v1';
+const offline = {state:'checking', done:0, total:0, error:''};
+function allVideoPaths(){
+  const set = new Set();
+  MOVES.forEach(m => { if (m.video) set.add(m.video); if (m.compare) set.add(m.compare); });
+  CHOREOS.forEach(ch => { ch.views.forEach(v => set.add(v.video)); if (ch.compare) set.add(ch.compare); });
+  RESOURCES.forEach(r => set.add(r.video));
+  return Array.from(set);
+}
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function isStandalone(){ return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+function offlineInner(){
+  const o = offline;
+  if (o.state === 'ready') return '<p class="off-ok">' + icon('check') + ' Prête hors ligne : toutes les vidéos sont sur la tablette.</p>';
+  if (o.state === 'running') { const pc = o.total ? Math.round(o.done / o.total * 100) : 0; return '<p><b>Téléchargement pour le hors ligne…</b> ' + o.done + '/' + o.total + ' vidéos (' + pc + ' %)</p><div class="dlbar"><span style="width:' + pc + '%"></span></div><p class="small">Reste sur le wifi jusqu\'à la fin.</p>'; }
+  if (o.state === 'needs-install') return '<p><b>Pour utiliser l\'app sans wifi :</b> touche Partager, puis « Sur l\'écran d\'accueil », et ouvre l\'app depuis cette nouvelle icône.</p><div class="actions"><button class="btn" data-action="offline-dl">Télécharger quand même ici</button></div>';
+  if (o.state === 'error') return '<p class="vid-err">Le téléchargement s\'est arrêté (' + esc(o.error) + ').</p><div class="actions"><button class="btn primary" data-action="offline-dl">Reprendre</button></div>';
+  if (o.state === 'unsupported') return '<p class="small">Ce navigateur ne permet pas le mode hors ligne.</p>';
+  return '<p class="small">Vérification du mode hors ligne…</p>';
+}
+function offlineCard(){ return OFFLINE_BUILD ? '<div class="card offline" id="offlineBox">' + offlineInner() + '</div>' : ''; }
+function paintOffline(){ const el = document.getElementById('offlineBox'); if (el) el.innerHTML = offlineInner(); }
+async function cacheFonts(){
+  try {
+    const link = document.querySelector('link[href^="https://fonts.googleapis.com/css2"]'); if (!link) return;
+    const cache = await caches.open(FONT_CACHE);
+    const res = await fetch(link.href); if (!res.ok) return;
+    const css = await res.clone().text(); await cache.put(link.href, res);
+    const urls = Array.from(css.matchAll(/url\((https:\/\/fonts\.gstatic\.com[^)]+)\)/g)).map(m => m[1]);
+    for (const u of urls) { if (!(await cache.match(u))) { const r = await fetch(u); if (r.ok) await cache.put(u, r); } }
+    try { if (!(await cache.match(JSQR_URL))) { const r = await fetch(JSQR_URL); if (r.ok) await cache.put(JSQR_URL, r); } } catch(e) {}
+  } catch(e) {}
+}
+async function downloadAll(){
+  if (!('caches' in window)) { offline.state = 'unsupported'; paintOffline(); return; }
+  if (offline.state === 'running') return;
+  const paths = allVideoPaths();
+  offline.state = 'running'; offline.total = paths.length; offline.done = 0; offline.error = ''; paintOffline();
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(e) {}
+  cacheFonts();
+  try {
+    const cache = await caches.open(VIDEO_CACHE);
+    for (const p of paths) {
+      if (!(await cache.match(p))) {
+        const r = await fetch(p, {cache:'no-store'});
+        if (!r.ok) throw new Error('erreur ' + r.status);
+        await cache.put(p, r);
+      }
+      offline.done++; paintOffline();
+    }
+    offline.state = 'ready';
+  } catch(e) {
+    offline.state = 'error';
+    offline.error = e && e.name === 'QuotaExceededError' ? 'mémoire de la tablette pleine' : ((e && e.message) || 'réseau');
+  }
+  paintOffline();
+}
+async function initOffline(){
+  if (!OFFLINE_BUILD) return;
+  if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    try { await navigator.serviceWorker.register('sw.js'); } catch(e) {}
+  }
+  if (!('caches' in window)) { offline.state = 'unsupported'; paintOffline(); return; }
+  try {
+    const cache = await caches.open(VIDEO_CACHE); const paths = allVideoPaths(); let n = 0;
+    for (const p of paths) { if (await cache.match(p)) n++; }
+    if (n === paths.length) { offline.state = 'ready'; paintOffline(); cacheFonts(); return; }
+  } catch(e) {}
+  if (isIOS() && !isStandalone()) { offline.state = 'needs-install'; paintOffline(); return; }
+  downloadAll();
+}
+
+/* Générateur de QR code (mode octet), d'après l'algorithme de référence de Project Nayuki (licence MIT). */
+const QR = (() => {
+  const ECC_LEN = [ // [niveau][version] : octets de correction par bloc (L, M, Q, H)
+    [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]];
+  const BLOCKS = [
+    [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+    [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+    [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]];
+  const FORMAT = [1, 0, 3, 2]; // L, M, Q, H
+  function rawModules(v){ let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; }
+  function dataCodewords(v, e){ return Math.floor(rawModules(v) / 8) - ECC_LEN[e][v] * BLOCKS[e][v]; }
+  function mul(x, y){ let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; }
+  function divisor(deg){ const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1; for (let i = 0; i < deg; i++) { for (let j = 0; j < r.length; j++) { r[j] = mul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = mul(root, 0x02); } return r; }
+  function remainder(data, div){ const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); } return r; }
+  function alignPos(v, size){ if (v === 1) return []; const n = Math.floor(v / 7) + 2; const step = v === 32 ? 26 : Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2; const res = [6]; for (let p = size - 7; res.length < n; p -= step) res.splice(1, 0, p); return res; }
+  function encode(text, ecl){
+    const e = ecl === undefined ? 1 : ecl;
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let v = 1;
+    for (; v <= 40; v++) { const cc = v < 10 ? 8 : 16; if (4 + cc + bytes.length * 8 <= dataCodewords(v, e) * 8) break; }
+    if (v > 40) throw new Error('Texte trop long pour un QR code');
+    const cc = v < 10 ? 8 : 16, cap = dataCodewords(v, e) * 8;
+    const bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, cc); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    // Blocs, correction d'erreurs, entrelacement
+    const nb = BLOCKS[e][v], el = ECC_LEN[e][v], raw = Math.floor(rawModules(v) / 8);
+    const nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = divisor(el), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const dat = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += dat.length; const ecc = remainder(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ecc)); }
+    const cw = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) cw.push(b[i]); });
+    // Grille
+    const size = v * 4 + 17;
+    const mod = Array.from({length:size}, () => new Array(size).fill(false));
+    const fn = Array.from({length:size}, () => new Array(size).fill(false));
+    const set = (x, y, d) => { mod[y][x] = d; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (x, y) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy; if (xx >= 0 && xx < size && yy >= 0 && yy < size) set(xx, yy, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const ap = alignPos(v, size), na = ap.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      const d = FORMAT[e] << 3 | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = (d << 10 | r) ^ 0x5412, bit = i => ((b >>> i) & 1) !== 0;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+      set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+      set(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (v >= 7) { let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = v << 12 | r;
+      for (let i = 0; i < 18; i++) { const bt = ((b >>> i) & 1) !== 0, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bt); set(c, a, bt); } }
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!fn[y][x] && i < cw.length * 8) { mod[y][x] = ((cw[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0; i++; }
+      }
+    }
+    const maskFn = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+      (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && maskFn[m](x, y)) mod[y][x] = !mod[y][x]; };
+    const penalty = () => {
+      let p = 0, dark = 0;
+      for (let y = 0; y < size; y++) { let run = 1; for (let x = 1; x < size; x++) { if (mod[y][x] === mod[y][x - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+      for (let x = 0; x < size; x++) { let run = 1; for (let y = 1; y < size; y++) { if (mod[y][x] === mod[y - 1][x]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = mod[y][x]; if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3; }
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (mod[y][x]) dark++;
+      const P1 = [1,0,1,1,1,0,1,0,0,0,0], P2 = [0,0,0,0,1,0,1,1,1,0,1];
+      const hit = get => { for (const P of [P1, P2]) { let ok = true; for (let k = 0; k < 11; k++) if ((get(k) ? 1 : 0) !== P[k]) { ok = false; break; } if (ok) p += 40; } };
+      for (let y = 0; y < size; y++) for (let x = 0; x + 11 <= size; x++) hit(k => mod[y][x + k]);
+      for (let x = 0; x < size; x++) for (let y = 0; y + 11 <= size; y++) hit(k => mod[y + k][x]);
+      const total = size * size; p += Math.floor(Math.abs(dark * 20 - total * 10) / total) * 10;
+      return p;
+    };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++) { applyMask(m); drawFormat(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return {size, modules:mod, version:v};
+  }
+  function draw(canvas, text, px){
+    const q = encode(text, 1), border = 4, scale = Math.max(2, Math.floor((px || 360) / (q.size + border * 2)));
+    const dim = (q.size + border * 2) * scale;
+    canvas.width = dim; canvas.height = dim;
+    const g = canvas.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, dim, dim); g.fillStyle = '#000000';
+    for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.modules[y][x]) g.fillRect((x + border) * scale, (y + border) * scale, scale, scale);
+    return q;
+  }
+  return {encode, draw};
+})();
+
+/* ---------- Transfert des carnets vers la tablette du prof (QR codes) ---------- */
+const QR_CHUNK = 380;
+const JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+function deviceId(){ if (!db.device) { db.device = uid() + uid(); save(); } return db.device; }
+function b64url(bytes){ let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function fromB64url(str){ const t = str.replace(/-/g, '+').replace(/_/g, '/'); const s = atob(t + '='.repeat((4 - t.length % 4) % 4)); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+function crewSnapshot(c){
+  return {v:1, id:c.id, dev:deviceId(), cls:c.cls, classe:c.classe, num:c.num, name:c.name, members:c.members,
+    validations:c.validations, choreSolo:c.choreSolo || {}, choreos:c.choreos || {}, journal:c.journal, battles:c.battles, notes:c.notes,
+    passages:c.passages.map(p => ({id:p.id, name:p.name, mode:p.mode, bpm:p.bpm, blocks:p.blocks.map(b => ({fam:b.fam, move:b.move, custom:b.custom || '', n:b.n, proc:b.proc}))})),
+    at:Date.now()};
+}
+async function packSnapshot(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  try {
+    if (window.CompressionStream) {
+      const st = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      return 'z' + b64url(new Uint8Array(await new Response(st).arrayBuffer()));
+    }
+  } catch(e) {}
+  return 'j' + b64url(raw);
+}
+async function unpackSnapshot(str){
+  let bytes = fromB64url(str.slice(1));
+  if (str[0] === 'z') { const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); bytes = new Uint8Array(await new Response(st).arrayBuffer()); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function normSnap(c){
+  c = Object.assign({members:[], validations:{}, choreSolo:{}, choreos:{}, journal:[], battles:[], notes:[], passages:[]}, c || {});
+  ['members','journal','battles','notes','passages'].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
+  ['validations','choreSolo','choreos'].forEach(k => { if (!c[k] || typeof c[k] !== 'object') c[k] = {}; });
+  if (!c.classe) c.classe = clsName(c.cls);
+  return c;
+}
+function importSnap(snap){
+  snap = normSnap(snap); db.hub = db.hub || {};
+  const key = (snap.dev || 'x') + ':' + snap.id, prev = db.hub[key];
+  if (prev && prev.data.at > snap.at) return 'old';
+  db.hub[key] = {data:snap, importedAt:Date.now()}; save();
+  return prev ? 'maj' : 'new';
+}
+function fmtDateTime(ts){ try { return new Date(ts).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit'}) + ' à ' + new Date(ts).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); } catch(e) { return ''; } }
+
+/* Côté élève : série de QR codes qui défilent */
+let qrShow = null;
+function paintQr(){
+  if (!qrShow) return; const cv = document.getElementById('qrCanvas'); if (!cv) return;
+  QR.draw(cv, qrShow.codes[qrShow.i], 460);
+  const n = qrShow.codes.length, el = document.getElementById('qrCount');
+  if (el) el.textContent = 'Code ' + (qrShow.i + 1) + ' / ' + n;
+}
+async function exportQr(){
+  const c = crew(); if (!c) return;
+  let payload; try { payload = await packSnapshot(crewSnapshot(c)); } catch(e) { toast('Impossible de préparer les QR codes.'); return; }
+  const sid = uid().slice(0, 4), n = Math.ceil(payload.length / QR_CHUNK);
+  const codes = Array.from({length:n}, (_, i) => 'CYP1:' + sid + ':' + (i + 1) + '/' + n + ':' + payload.slice(i * QR_CHUNK, (i + 1) * QR_CHUNK));
+  c.lastExport = Date.now(); save();
+  showModal('<div class="modal card qrbox"><h2 class="h2">Envoyer le carnet au prof</h2>' +
+    '<p class="small">Montre cet écran à la tablette du prof et laisse défiler les codes jusqu\'à ce qu\'il te dise « reçu ».</p>' +
+    '<canvas id="qrCanvas" class="qr" aria-label="QR code du carnet"></canvas><p class="qr-count" id="qrCount"></p>' +
+    '<div class="actions center">' + (n > 1 ? '<button class="iconbtn" data-action="qr-prev" aria-label="Code précédent">◀</button><button class="btn" data-action="qr-pause" id="qrPause">Pause</button><button class="iconbtn" data-action="qr-next" aria-label="Code suivant">▶</button>' : '') +
+    '<button class="btn primary" data-action="close-modal">Fermer</button></div></div>');
+  qrShow = {codes, i:0, playing:true, timer:null};
+  paintQr();
+  if (n > 1) qrShow.timer = setInterval(() => { if (qrShow && qrShow.playing) { qrShow.i = (qrShow.i + 1) % n; paintQr(); } }, 1500);
+  render();
+}
+
+/* Côté prof : lecture des QR codes avec la caméra */
+let scan = null;
+function setScan(msg){ const el = document.getElementById('scanStatus'); if (el) el.textContent = msg; }
+function setScanBar(r){ const el = document.getElementById('scanBar'); if (el) el.style.width = Math.round(r * 100) + '%'; }
+function loadQrReader(){
+  if (window.jsQR) return Promise.resolve(true);
+  return new Promise(res => { const sc = document.createElement('script'); sc.src = JSQR_URL; sc.onload = () => res(!!window.jsQR); sc.onerror = () => res(false); document.head.appendChild(sc); });
+}
+function stopScan(){ if (!scan) return; const ch = scan.changed; clearInterval(scan.timer); if (scan.stream) scan.stream.getTracks().forEach(t => t.stop()); scan = null; if (ch) setTimeout(render, 0); }
+async function feedScan(text){
+  const m = /^CYP1:([a-z0-9]{4}):(\d+)\/(\d+):([\s\S]*)$/.exec(text || ''); if (!m || !scan) return;
+  const sid = m[1], i = +m[2], n = +m[3], part = m[4];
+  if (scan.doneSids[sid]) return;
+  const set = scan.sets[sid] || (scan.sets[sid] = {n, parts:{}});
+  if (set.parts[i] !== undefined) return;
+  set.parts[i] = part; beep(990, 0.06);
+  const got = Object.keys(set.parts).length;
+  setScan('Carnet en cours : ' + got + ' / ' + n + ' codes reçus…'); setScanBar(got / n);
+  if (got < n) return;
+  scan.doneSids[sid] = true; delete scan.sets[sid];
+  try {
+    const snap = await unpackSnapshot(Array.from({length:n}, (_, k) => set.parts[k + 1]).join(''));
+    const r = importSnap(snap); const c = normSnap(snap); scan.changed = true; if (c.cls) session.profCls = c.cls;
+    beep(660, 0.12); setTimeout(() => beep(880, 0.18), 140);
+    setScan('Reçu : ' + c.name + ' (' + c.classe + ', groupe ' + c.num + '). Tu peux scanner la tablette suivante.'); setScanBar(0);
+    const ul = document.getElementById('scanDone');
+    if (ul) { const li = document.createElement('li'); li.textContent = '✓ ' + c.name + ' · ' + c.classe + ' · groupe ' + c.num + (r === 'maj' ? ' (mis à jour)' : r === 'old' ? ' (version plus ancienne, ignorée)' : ''); ul.prepend(li); }
+  } catch(e) { setScan('Ce carnet n\'a pas pu être lu. Recommence le scan de cette tablette.'); setScanBar(0); }
+}
+async function startScan(){
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch(e) {}
+  showModal('<div class="modal card scanbox"><h2 class="h2">Scanner un carnet</h2><div class="scanview"><video id="scanVideo" playsinline muted autoplay></video><span class="scanframe"></span></div>' +
+    '<p id="scanStatus" class="scan-status">Démarrage de la caméra…</p><div class="dlbar"><span id="scanBar" style="width:0%"></span></div>' +
+    '<ul class="entries" id="scanDone"></ul><div class="actions center"><button class="btn primary" data-action="close-modal">Terminer</button></div></div>');
+  scan = {sets:{}, doneSids:{}, stream:null, timer:null, busy:false, detector:null};
+  const me = scan;
+  let reader = false;
+  if ('BarcodeDetector' in window) { try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) { me.detector = new BarcodeDetector({formats:['qr_code']}); reader = true; } } catch(e) {} }
+  if (!reader) reader = await loadQrReader();
+  if (scan !== me) return;
+  if (!reader) { setScan('Le lecteur de QR code n\'a pas pu se charger. Connecte la tablette au wifi une fois, puis réessaie.'); return; }
+  try { me.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1280}, height:{ideal:720}}, audio:false}); }
+  catch(e) { setScan('Impossible d\'ouvrir la caméra (' + (e && e.name ? e.name : 'erreur') + '). Autorise la caméra pour cette app, puis réessaie.'); return; }
+  if (scan !== me) { me.stream.getTracks().forEach(t => t.stop()); return; }
+  const v = document.getElementById('scanVideo'); v.srcObject = me.stream; try { await v.play(); } catch(e) {}
+  setScan('Vise les QR codes de la tablette du groupe et garde-les dans le cadre.');
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', {willReadFrequently:true});
+  me.timer = setInterval(async () => {
+    if (scan !== me || me.busy || v.readyState < 2 || !v.videoWidth) return;
+    me.busy = true;
+    try {
+      let text = null;
+      if (me.detector) { const r = await me.detector.detect(v); if (r && r[0]) text = r[0].rawValue; }
+      else { const w = Math.min(900, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; g.drawImage(v, 0, 0, w, h);
+        const im = g.getImageData(0, 0, w, h); const r = window.jsQR(im.data, w, h, {inversionAttempts:'dontInvert'}); if (r) text = r.data; }
+      if (text) await feedScan(text);
+    } catch(e) {}
+    me.busy = false;
+  }, 160);
+}
+if (/[?&]test\b/.test(location.search)) window.__cypherFeed = async t => { if (!scan) scan = {sets:{}, doneSids:{}, stream:null, timer:null}; await feedScan(t); };
+
+/* Suivi de classe (espace prof) : carnets de cette tablette + carnets reçus par QR code */
+function hubList(){ return Object.entries(db.hub || {}).map(([k, h]) => ({key:k, src:'qr', importedAt:h.importedAt, c:normSnap(h.data)})); }
+function suiviList(cls){
+  const local = Object.values(db.crews).filter(c => cls === 'all' || c.cls === cls).map(c => ({key:deviceId() + ':' + c.id, src:'local', id:c.id, c:normSnap(c)}));
+  const seen = new Set(local.map(h => h.key));
+  return local.concat(hubList().filter(h => !seen.has(h.key) && (cls === 'all' || h.c.cls === cls)))
+    .sort((a, b) => a.c.cls < b.c.cls ? -1 : a.c.cls > b.c.cls ? 1 : ((a.c.num || 0) - (b.c.num || 0)) || (a.c.name > b.c.name ? 1 : -1));
+}
+function suiviCount(cls){ return suiviList(cls).length; }
+function profCls(){
+  if (session.profCls) return session.profCls;
+  const k = CLASSES.find(k => suiviCount(k.id)); return k ? k.id : CLASSES[0].id;
+}
+function suiviCard(h){
+  const c = h.c, last = c.journal[0], md = last && MOODS.find(m => m.id === last.mood);
+  const prog = c.members.length
+    ? '<div class="prog-wrap"><table class="prog"><thead><tr><th>Élève</th>' + DEFI_FAMS.map(f => '<th>' + FAM[f].name + '</th>').join('') + '<th>Défis</th></tr></thead><tbody>' +
+      c.members.map(mb => '<tr><td>' + esc(mb.name) + '</td>' + DEFI_FAMS.map(f => { const l = memberBest(c, mb.id, f); return '<td>' + (l ? '<span class="badge ' + LEVELS[l].cls + '">' + LEVELS[l].letter + '</span>' : '<span class="badge none">·</span>') + '</td>'; }).join('') +
+        '<td>' + Object.keys(c.validations[mb.id] || {}).filter(id => MOVE[id]).length + '</td></tr>').join('') + '</tbody></table></div>'
+    : '<p class="empty-note">Pas encore de membres.</p>';
+  const bilans = c.journal.map(j => { const m = MOODS.find(x => x.id === j.mood); return '<li><span class="when">' + fmtDate(j.date) + (m ? ' · ' + m.e + ' ' + m.l : '') + '</span>' + (j.ok ? '<br>Réussi : ' + esc(j.ok) : '') + (j.block ? '<br>Bloque : ' + esc(j.block) : '') + (j.goal ? '<br>Objectif : ' + esc(j.goal) : '') + '</li>'; }).join('');
+  const passages = c.passages.map(p => '<li><b>' + esc(p.name) + '</b> (' + (p.mode === 'groupe' ? 'groupe' : 'solo') + ')<br>' + p.blocks.map(b => esc(blockLabel(b)) + ' ' + b.n + '×8' + (p.mode === 'groupe' && b.proc ? ' [' + esc(b.proc) + ']' : '')).join(' → ') + '</li>').join('');
+  const battles = c.battles.map(b => '<li><span class="when">' + fmtDate(b.date) + '</span><br>' + esc(b.a) + ' vs ' + esc(b.b) + ' → <b>' + esc(b.winner) + '</b>' + (b.score ? ' (' + esc(b.score) + ')' : '') + '</li>').join('');
+  const notes = c.notes.map(n => '<li><span class="when">' + fmtDate(n.date) + ' · ' + esc(memberName(c, n.member)) + (MOVE[n.move] ? ' · ' + esc(MOVE[n.move].name) : '') + '</span><br>' + esc(n.text) + '</li>').join('');
+  const more = c.journal.length + c.passages.length + c.battles.length + c.notes.length;
+  return '<section class="card hub"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="eyebrow">' + esc(c.classe) + ' · groupe ' + esc(c.num) + '</p><h2 class="crewname">' + esc(c.name) + '</h2></div>' +
+    '<p class="small">' + (h.src === 'local' ? 'Sur cette tablette' : 'Reçu par QR le ' + fmtDateTime(h.importedAt)) + '</p></div>' + prog +
+    '<div class="chips">' + CHOREOS.map(ch => '<span class="chip' + (c.choreos[ch.id] ? ' chip-ok' : '') + '">' + (c.choreos[ch.id] ? icon('check') : '') + ch.name + ' · ' + (c.choreos[ch.id] ? 'crew' : 'solo ' + soloCount(c, ch.id) + '/' + c.members.length) + '</span>').join('') + '</div>' +
+    (last ? '<div class="tip"><b>Dernier bilan · ' + fmtDate(last.date) + (md ? ' · ' + md.e + ' ' + md.l : '') + '</b>' + (last.ok ? '<br>Réussi : ' + esc(last.ok) : '') + (last.block ? '<br>Bloque : ' + esc(last.block) : '') + (last.goal ? '<br>Objectif : ' + esc(last.goal) : '') + '</div>' : '<p class="small">Pas encore de bilan de séance.</p>') +
+    (more ? '<details class="more"><summary>Tout le carnet · ' + plural(c.journal.length, 'bilan', 'bilans') + ', ' + plural(c.passages.length, 'passage', 'passages') + ', ' + plural(c.battles.length, 'battle', 'battles') + ', ' + plural(c.notes.length, 'ajustement', 'ajustements') + '</summary>' +
+      (bilans ? '<h3>Bilans de séance</h3><ul class="notes">' + bilans + '</ul>' : '') +
+      (passages ? '<h3>Passages</h3><ul class="notes">' + passages + '</ul>' : '') +
+      (battles ? '<h3>Battles</h3><ul class="notes">' + battles + '</ul>' : '') +
+      (notes ? '<h3>Ajustements des élèves</h3><ul class="notes">' + notes + '</ul>' : '') + '</details>' : '') +
+    '<div class="actions"><button class="btn" data-action="suivi-copy-one" data-k="' + esc(h.key) + '">Copier ce carnet</button>' +
+      (h.src === 'local' ? '<button class="btn" data-action="prof-open-crew" data-id="' + h.id + '">Ouvrir ce groupe dans l\'app</button>' : '<button class="btn" data-action="hub-del" data-k="' + esc(h.key) + '">Retirer</button>') + '</div></section>';
+}
+function viewSuiviClasse(){
+  const cls = profCls(), list = suiviList(cls), nQr = list.filter(h => h.src === 'qr').length;
+  return '<section class="card"><h2 class="h2">Suivi de classe</h2><p>Choisis une classe pour voir le carnet de tous ses groupes : ceux de cette tablette et ceux reçus par QR code.</p>' +
+    '<div class="chips">' + CLASSES.map(k => { const n = suiviCount(k.id); return '<button class="chip" data-action="suivi-cls" data-v="' + k.id + '" aria-pressed="' + (cls === k.id) + '">' + esc(k.name) + (n ? ' · ' + n : '') + '</button>'; }).join('') + '</div>' +
+    '<div class="actions"><button class="btn primary" data-action="scan-start">' + icon('cam') + ' Scanner un carnet</button>' + (list.length ? '<button class="btn" data-action="suivi-copy">Copier le suivi de la ' + esc(clsName(cls)) + '</button>' : '') + '</div>' +
+    '<p class="small">' + esc(clsName(cls)) + ' : ' + plural(list.length, 'groupe', 'groupes') + (nQr ? ' (dont ' + nQr + ' reçu' + (nQr > 1 ? 's' : '') + ' par QR code)' : '') + '. Pour mettre à jour un groupe, scanne à nouveau sa tablette.</p></section>' +
+    (list.length ? list.map(suiviCard).join('') : '<div class="card"><p class="empty-note">Aucun carnet pour la ' + esc(clsName(cls)) + '. Sur la tablette de chaque groupe : Carnet, puis « Envoyer au prof (QR code) ». Ensuite, touche « Scanner un carnet ».</p></div>');
+}
+
+/* ---------- Mises à jour (version hébergée) ---------- */
+function setUpd(msg){ const el = document.getElementById('updStatus'); if (el) el.textContent = msg; }
+async function remoteVersion(){
+  const r = await fetch('sw.js?v=' + Date.now(), {cache:'no-store'});
+  if (!r.ok) throw new Error('erreur ' + r.status);
+  const m = (await r.text()).match(/\((v\d+)\)/); return m ? m[1] : '?';
+}
+async function checkUpdate(){
+  if (!navigator.onLine) { setUpd('Pas de connexion : connecte la tablette au wifi puis réessaie.'); return; }
+  setUpd('Vérification…');
+  try {
+    const remote = await remoteVersion();
+    if (remote === APP_VERSION) { setUpd('L\'app est à jour (' + APP_VERSION + ').'); return; }
+    setUpd('Nouvelle version ' + remote + ' trouvée : installation, l\'app va se recharger…');
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) { try { await reg.update(); } catch(e) {} }
+    setTimeout(() => location.reload(), 6000);
+  } catch(e) { setUpd('Vérification impossible (' + (e.message || 'réseau') + '). Réessaie au wifi.'); }
+}
+async function forceUpdate(){
+  if (!navigator.onLine) { setUpd('Pas de connexion : connecte la tablette au wifi puis réessaie.'); return; }
+  setUpd('Mise à jour forcée…');
+  try { await remoteVersion(); } catch(e) { setUpd('Le site ne répond pas (' + (e.message || 'réseau') + '). Rien n\'a été modifié.'); return; }
+  try {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith('cypher-shell')).map(k => caches.delete(k)));
+    const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+    await Promise.all(regs.map(r => r.unregister()));
+  } catch(e) {}
+  location.reload();
+}
+
+/* ---------- Vidéos modèles : téléchargées puis lues depuis la mémoire (plus fiable sur iPad) ---------- */
+const vidCache = {};
+function loadVideoSrc(path){
+  if (vidCache[path]) return Promise.resolve(vidCache[path]);
+  return fetch(path).then(r => { if (!r.ok) throw new Error('erreur ' + r.status); return r.blob(); })
+    .then(b => { const u = URL.createObjectURL(b.type ? b : new Blob([b], {type:'video/mp4'})); vidCache[path] = u; return u; });
+}
+function hydrateVideos(){
+  document.querySelectorAll('video[data-src]').forEach(v => {
+    if (v.dataset.hydrated) return; v.dataset.hydrated = '1';
+    const note = document.createElement('p'); note.className = 'vid-note'; note.textContent = 'Chargement de la vidéo…';
+    v.after(note);
+    loadVideoSrc(v.dataset.src).then(u => {
+      if (!v.isConnected) return;
+      v.src = u; note.remove();
+      if (v.id === 'vLook') { v.defaultPlaybackRate = session.lookSpeed; v.playbackRate = session.lookSpeed; }
+      if (v.id === 'vModel') { v.playbackRate = session.speed; v.loop = session.loop; }
+    }).catch(err => {
+      if (!v.isConnected) return;
+      note.className = 'vid-note vid-err';
+      note.textContent = 'La vidéo ne s\'est pas chargée (' + (err && err.message ? err.message : 'réseau') + '). Vérifie le wifi puis recharge la page.';
+    });
+  });
+}
+
+/* ---------- Passages et extraits vidéo (gardés sur la tablette) ---------- */
+function savePassage(){
+  const c = crew(); const d = session.draft;
+  if (!d.name.trim()) d.name = 'Passage sans nom';
+  if (d.id) { const i = c.passages.findIndex(p => p.id === d.id); if (i >= 0) c.passages[i] = clone(d); else c.passages.unshift(clone(d)); }
+  else { d.id = uid(); c.passages.unshift(clone(d)); }
+  save();
+}
+let idbP = null;
+function idb(){
+  if (!idbP) idbP = new Promise((res, rej) => {
+    try { const r = indexedDB.open('cypher-clips', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch(e) { rej(e); }
+  });
+  return idbP;
+}
+function clipPut(id, blob){ return idb().then(d => new Promise((res, rej) => { const tx = d.transaction('clips', 'readwrite'); tx.objectStore('clips').put(blob, id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); })); }
+function clipGet(id){ return idb().then(d => new Promise((res, rej) => { const r = d.transaction('clips').objectStore('clips').get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); })); }
+function clipDel(id){ return idb().then(d => new Promise(res => { const tx = d.transaction('clips', 'readwrite'); tx.objectStore('clips').delete(id); tx.oncomplete = () => res(); tx.onerror = () => res(); })).catch(() => {}); }
+const clipURLs = {};
+function loadClips(){
+  document.querySelectorAll('video[data-clip]').forEach(v => {
+    const id = v.dataset.clip;
+    if (clipURLs[id]) { v.src = clipURLs[id]; return; }
+    clipGet(id).then(b => {
+      if (b) { clipURLs[id] = URL.createObjectURL(b); v.src = clipURLs[id]; }
+      else { const p = document.createElement('p'); p.className = 'small'; p.textContent = 'Extrait introuvable sur cette tablette.'; v.replaceWith(p); }
+    }).catch(() => {});
+  });
+}
+function addClip(i, file){
+  const b = session.draft && session.draft.blocks[i]; if (!b) return;
+  if (file.size > 60 * 1024 * 1024) { toast('Vidéo trop lourde : filme 15 secondes maximum.'); return; }
+  const id = uid();
+  clipPut(id, file).then(() => {
+    if (b.clip) { clipDel(b.clip); if (clipURLs[b.clip]) { URL.revokeObjectURL(clipURLs[b.clip]); delete clipURLs[b.clip]; } }
+    b.clip = id; savePassage();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(e) {}
+    render(); toast('Extrait gardé sur cette tablette');
+  }).catch(() => toast('Impossible de garder l\'extrait sur cette tablette (mémoire pleine ?).'));
+}
+
+function advanceBattle(){
+  const B = session.battle; stopBattleTimer();
+  if (B.turn >= B.rounds * 2 - 1) { B.phase = 'vote'; B.votes = new Array(B.judges + (B.extraJudge || 0)).fill(null); }
+  else { B.turn++; B.remaining = B.secs; }
+  render();
+}
+
+/* ---------- Pavé numérique pour les codes ---------- */
+let kp = null;
+function askCode(title, len, check){ kp = {title, len, check, code:'', err:false}; paintKp(); }
+function paintKp(){
+  if (!kp) return;
+  const dots = Array.from({length:kp.len}).map((_, i) => '<span class="kp-dot' + (i < kp.code.length ? ' on' : '') + '"></span>').join('');
+  const keys = ['1','2','3','4','5','6','7','8','9','x','0','ok'];
+  showModal('<div class="modal card kp' + (kp.err ? ' shake' : '') + '"><h2 class="h2" style="text-align:center">' + esc(kp.title) + '</h2><div class="kp-dots">' + dots + '</div>' +
+    (kp.err ? '<p class="vid-err" style="text-align:center">Code incorrect, réessaie.</p>' : '') +
+    '<div class="kp-grid">' + keys.map(k => '<button class="kp-key' + (k === 'ok' ? ' ok' : '') + '" data-action="kp" data-k="' + k + '" aria-label="' + (k === 'x' ? 'Effacer' : k === 'ok' ? 'Valider' : k) + '">' + (k === 'x' ? '⌫' : k === 'ok' ? 'OK' : k) + '</button>').join('') + '</div>' +
+    '<div class="actions center"><button class="btn" data-action="kp-cancel">Annuler</button></div></div>');
+}
+function kpPress(k){
+  if (!kp) return;
+  if (k === 'x') kp.code = kp.code.slice(0, -1);
+  else if (k === 'ok') { submitKp(); return; }
+  else if (kp.code.length < kp.len) kp.code += k;
+  kp.err = false;
+  if (kp.code.length === kp.len) { submitKp(); return; }
+  paintKp();
+}
+function submitKp(){
+  const cur = kp; const ok = cur.check(cur.code);
+  if (ok) { if (kp === cur) { kp = null; closeModal(); } }
+  else { cur.code = ''; cur.err = true; paintKp(); }
+}
+function resetSession(){
+  Object.values(session.videos).forEach(u => { try { URL.revokeObjectURL(u); } catch(e) {} });
+  session.videos = {}; session.draft = null; session.battle = null; session.member = null; session.checks = {}; session.step = {}; session.mood = null;
+  stopBattleTimer && stopBattleTimer();
+}
+setInterval(() => { if (checkAutoLock()) { closeModal(); render(); } }, 60000);
+
+/* ---------- Fenêtres et messages ---------- */
+function showModal(html){ closeModal(); const d = document.createElement('div'); d.className = 'modal-back'; d.id = 'modal'; d.innerHTML = html; document.body.appendChild(d); const f = d.querySelector('button,a,textarea'); if (f) f.focus(); }
+function closeModal(){ const m = $('#modal'); if (m) m.remove(); if (typeof qrShow !== 'undefined' && qrShow) { clearInterval(qrShow.timer); qrShow = null; } if (typeof stopScan === 'function') stopScan(); }
+let toastT = null;
+function toast(msg){ let t = $('#toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2200); }
+
+function report(c){
+  const lines = ['Crew ' + c.name + ' · ' + c.classe + ' · groupe ' + c.num, '', 'Progression :'];
+  c.members.forEach(mb => lines.push('- ' + mb.name + ' : ' + DEFI_FAMS.map(f => { const l = memberBest(c, mb.id, f); return FAM[f].name + ' ' + (l ? LEVELS[l].name : '—'); }).join(', ')));
+  lines.push('', 'Chorés : ' + CHOREOS.map(ch => ch.name + ' (solo ' + soloCount(c, ch.id) + '/' + c.members.length + ', crew ' + (c.choreos[ch.id] ? 'validé le ' + fmtDate(c.choreos[ch.id].date) : 'à valider') + ')').join(', '));
+  if (c.journal.length) { lines.push('', 'Bilans de séance :'); c.journal.forEach(j => { const md = MOODS.find(m => m.id === j.mood); lines.push('- ' + fmtDate(j.date) + (md ? ' (' + md.l + ')' : '') + (j.ok ? ' | Réussi : ' + j.ok : '') + (j.block ? ' | Bloque : ' + j.block : '') + (j.goal ? ' | Objectif : ' + j.goal : '')); }); }
+  if (c.battles.length) { lines.push('', 'Battles :'); c.battles.forEach(b => lines.push('- ' + fmtDate(b.date) + ' ' + b.a + ' vs ' + b.b + ' → ' + b.winner + ' (' + b.score + ')')); }
+  if (c.passages.length) { lines.push('', 'Passages :'); c.passages.forEach(p => lines.push('- ' + p.name + ' (' + (p.mode === 'groupe' ? 'groupe' : 'solo') + ') : ' + p.blocks.map(b => blockLabel(b) + ' ' + b.n + '×8' + (p.mode === 'groupe' ? ' [' + b.proc + ']' : '')).join(' → '))); }
+  return lines.join('\n');
+}
+
+/* ---------- Actions ---------- */
+const A = {
+  'pick-num'(el){ session.setupNum = +el.dataset.num; el.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  'demo'(){
+    const c = makeCrew(lock.cls || '4eF', 1, 'Crew exemple', ['Lina','Max','Sacha','Inès']);
+    const [l, m, s] = c.members; const t = Date.now();
+    c.validations[l.id] = {'indian-step':{date:t, by:'co'}, 'salsa-step':{date:t, by:'auto'}, 'baby-freeze':{date:t, by:'co'}, 'three-step':{date:t, by:'co'}};
+    c.validations[m.id] = {'indian-step':{date:t, by:'auto'}, 'three-step':{date:t, by:'co'}};
+    c.validations[s.id] = {'indian-step':{date:t, by:'co'}, 'descente-genou':{date:t, by:'auto'}};
+    const p = defaultPassage(); p.id = uid(); c.passages.push(p);
+    c.journal.push({date:t, mood:'bien', ok:'Tout le monde tient l\'Indian step sur 2 × 8.', block:'Le baby freeze : on tombe sur le côté.', goal:'Tenir le baby freeze 2 temps.'});
+    c.notes.push({date:t, member:m.id, move:'baby-freeze', text:'Je cale mieux mon coude avant de lever les pieds.'});
+    save(); session.draft = null; render();
+  },
+  'use-crew'(el){ const t = db.crews[el.dataset.id]; if (!canAccess(t)) return; db.activeCrew = t.id; db.lastCrew[t.cls] = t.id; save(); session.draft = null; session.member = null; closeModal(); location.hash = 'accueil'; render(); },
+  'new-crew'(){ db.activeCrew = null; save(); session.draft = null; session.member = null; closeModal(); location.hash = 'accueil'; render(); },
+  'switch-crew'(){
+    const c = crew();
+    const list = prof.on ? Object.values(db.crews) : classCrews(lock.cls);
+    showModal('<div class="modal card"><h2 class="h2">' + (prof.on ? 'Crews de cette tablette' : 'Crews de la ' + esc(clsName(lock.cls))) + '</h2><div class="chips">' + list.map(o => '<button class="chip" data-action="use-crew" data-id="' + o.id + '" aria-pressed="' + (c && o.id === c.id) + '">' + esc(o.name) + ' · ' + esc(o.classe) + '</button>').join('') + '</div>' +
+      '<div class="actions"><button class="btn primary" data-action="new-crew">+ Nouveau crew</button>' + (c ? '<button class="btn" data-action="ask-del-crew">Supprimer ce crew</button>' : '') + '<button class="btn" data-action="close-modal">Fermer</button></div></div>');
+  },
+  'ask-del-crew'(){
+    const c = crew(); if (!c) return;
+    if (!prof.on) { askCode('Code prof pour supprimer un crew', 6, code => { if (codeHash(code) !== PROF_HASH) return false; prof = {on:true, at:Date.now()}; setTimeout(() => A['ask-del-crew'](), 50); return true; }); return; }
+    showModal('<div class="modal card"><h2 class="h2">Supprimer « ' + esc(c.name) + ' » ?</h2><p>Tout son carnet sera effacé de cette tablette. Impossible de revenir en arrière.</p><div class="actions"><button class="btn hot" data-action="del-crew">Supprimer</button><button class="btn" data-action="close-modal">Annuler</button></div></div>');
+  },
+  'del-crew'(){ const c = crew(); if (c) delete db.crews[c.id]; db.activeCrew = null; save(); closeModal(); location.hash = 'accueil'; render(); },
+  'close-modal'(){ closeModal(); },
+  'gate-class'(el){
+    const k = CLASSES.find(x => x.id === el.dataset.id); if (!k) return;
+    askCode('Code de la ' + k.name, 4, code => {
+      if (codeHash(code) !== k.hash) return false;
+      lock = {cls:k.id, at:Date.now()}; saveLock(); resetSession();
+      const last = db.lastCrew[k.id]; db.activeCrew = last && db.crews[last] && db.crews[last].cls === k.id ? last : null; save();
+      location.hash = 'accueil'; render(); return true;
+    });
+  },
+  'gate-prof'(){
+    askCode('Code prof', 6, code => {
+      if (codeHash(code) !== PROF_HASH) return false;
+      prof = {on:true, at:Date.now()}; resetSession(); location.hash = 'prof'; render(); return true;
+    });
+  },
+  'lock-all'(){ lock = {cls:null, at:0}; saveLock(); prof = {on:false, at:0}; resetSession(); closeModal(); location.hash = 'accueil'; render(); window.scrollTo(0, 0); },
+  'prof-open-class'(el){ lock = {cls:el.dataset.id, at:Date.now()}; saveLock(); const last = db.lastCrew[el.dataset.id]; db.activeCrew = last && db.crews[last] && db.crews[last].cls === el.dataset.id ? last : null; save(); resetSession(); location.hash = 'accueil'; render(); },
+  'prof-open-crew'(el){ const t = db.crews[el.dataset.id]; if (!t) return; if (t.cls !== 'autre') { lock = {cls:t.cls, at:Date.now()}; saveLock(); } db.activeCrew = t.id; db.lastCrew[t.cls] = t.id; save(); resetSession(); location.hash = 'accueil'; render(); },
+  'prof-del-crew'(el){
+    const t = db.crews[el.dataset.id]; if (!t) return;
+    showModal('<div class="modal card"><h2 class="h2">Supprimer « ' + esc(t.name) + ' » (' + esc(t.classe) + ') ?</h2><p>Tout son carnet sera effacé de cette tablette. Impossible de revenir en arrière.</p><div class="actions"><button class="btn hot" data-action="prof-del-ok" data-id="' + t.id + '">Supprimer</button><button class="btn" data-action="close-modal">Annuler</button></div></div>');
+  },
+  'prof-del-ok'(el){ const id = el.dataset.id; delete db.crews[id]; if (db.activeCrew === id) db.activeCrew = null; Object.keys(db.lastCrew).forEach(k => { if (db.lastCrew[k] === id) delete db.lastCrew[k]; }); save(); closeModal(); render(); },
+  'prof-copy-class'(el){
+    const txt = classCrews(el.dataset.id).map(c => report(c)).join('\n\n----------\n\n');
+    const fallback = () => showModal('<div class="modal card"><h2 class="h2">Bilans de la classe</h2><p class="small">Sélectionne le texte et copie-le.</p><textarea rows="14" readonly>' + esc(txt) + '</textarea><div class="actions"><button class="btn" data-action="close-modal">Fermer</button></div></div>');
+    try { navigator.clipboard.writeText(txt).then(() => toast('Bilans de la classe copiés'), fallback); } catch(e) { fallback(); }
+  },
+  'kp'(el){ kpPress(el.dataset.k); },
+  'upd-check'(){ checkUpdate(); },
+  'qr-export'(){ exportQr(); },
+  'qr-next'(){ if (!qrShow) return; qrShow.i = (qrShow.i + 1) % qrShow.codes.length; paintQr(); },
+  'qr-prev'(){ if (!qrShow) return; qrShow.i = (qrShow.i - 1 + qrShow.codes.length) % qrShow.codes.length; paintQr(); },
+  'qr-pause'(el){ if (!qrShow) return; qrShow.playing = !qrShow.playing; el.textContent = qrShow.playing ? 'Pause' : 'Reprendre'; },
+  'scan-start'(){ startScan(); },
+  'suivi-cls'(el){ session.profCls = el.dataset.v; render(); },
+  'suivi-copy'(){
+    const txt = suiviList(profCls()).map(h => report(h.c)).join('\n\n----------\n\n');
+    const fallback = () => showModal('<div class="modal card"><h2 class="h2">Suivi</h2><p class="small">Sélectionne le texte et copie-le.</p><textarea rows="14" readonly>' + esc(txt) + '</textarea><div class="actions"><button class="btn" data-action="close-modal">Fermer</button></div></div>');
+    try { navigator.clipboard.writeText(txt).then(() => toast('Suivi copié'), fallback); } catch(e) { fallback(); }
+  },
+  'suivi-copy-one'(el){
+    const h = suiviList('all').find(x => x.key === el.dataset.k); if (!h) return; const txt = report(h.c);
+    const fallback = () => showModal('<div class="modal card"><h2 class="h2">Carnet</h2><textarea rows="14" readonly>' + esc(txt) + '</textarea><div class="actions"><button class="btn" data-action="close-modal">Fermer</button></div></div>');
+    try { navigator.clipboard.writeText(txt).then(() => toast('Carnet copié'), fallback); } catch(e) { fallback(); }
+  },
+  'hub-del'(el){
+    const h = (db.hub || {})[el.dataset.k]; if (!h) return; const c = normSnap(h.data);
+    showModal('<div class="modal card"><h2 class="h2">Retirer le carnet de « ' + esc(c.name) + ' » (' + esc(c.classe) + ') du suivi ?</h2><p>Il reste sur la tablette du groupe. Tu pourras le scanner à nouveau.</p><div class="actions"><button class="btn hot" data-action="hub-del-ok" data-k="' + esc(el.dataset.k) + '">Retirer</button><button class="btn" data-action="close-modal">Annuler</button></div></div>');
+  },
+  'hub-del-ok'(el){ if (db.hub) delete db.hub[el.dataset.k]; save(); closeModal(); render(); },
+  'upd-force'(){ forceUpdate(); },
+  'kp-cancel'(){ kp = null; closeModal(); },
+
+  'pick-member'(el){ session.member = el.dataset.id; render(); },
+  'step'(el){ session.step[stepKey(route())] = +el.dataset.step; render(); window.scrollTo(0, 0); },
+  'offline-dl'(){ downloadAll(); },
+  'set-style'(el){ appStyle = el.dataset.v; try { localStorage.setItem('cypher-theme', appStyle); } catch(e) {} applyStyle(); render(); },
+  'toggle-style'(){ appStyle = appStyle === 'minimal' ? 'graffiti' : 'minimal'; try { localStorage.setItem('cypher-theme', appStyle); } catch(e) {} applyStyle(); render(); },
+  'toggle-var'(el){ session.openVar[el.dataset.id] = !session.openVar[el.dataset.id]; render(); },
+  'chore-view'(el){ session.choreView[route().slice(6)] = el.dataset.v; render(); },
+  'chore-by'(el){ session.choreBy = el.dataset.by; el.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  'validate-chore'(){
+    const c = crew(); const ch = CHORE[route().slice(6)]; if (!c || !ch) return;
+    const mode = choreMode(ch.id);
+    if (mode === 'solo') {
+      if (!session.member) return;
+      const wasUnlocked = crewUnlocked(c, ch.id);
+      (c.choreSolo[ch.id] = c.choreSolo[ch.id] || {})[session.member] = {date:Date.now(), by:session.by};
+      delete session.checks['chore|' + ch.id + '|solo|' + session.member]; save(); render();
+      const nowUnlocked = !wasUnlocked && crewUnlocked(c, ch.id);
+      showModal('<div class="modal card celebrate"><span class="chore-num huge pop">' + ch.num + '</span><h2 class="h1" style="font-size:30px">' + esc(memberName(c, session.member)) + ' valide la ' + ch.name + ' en solo !</h2>' +
+        (nowUnlocked ? '<p><b>Tout le crew l\'a validée en solo : l\'étape « Avec le crew » est débloquée !</b></p>' : '<p>Encore ' + (c.members.length - soloCount(c, ch.id)) + ' membre(s) avant de débloquer l\'étape crew.</p>') +
+        '<div class="actions center">' + (nowUnlocked ? '<button class="btn primary" data-action="chore-mode-close" data-m="crew">Passer à l\'étape crew</button>' : '') + '<button class="btn" data-action="close-modal">Fermer</button></div></div>');
+      return;
+    }
+    c.choreos[ch.id] = {date:Date.now(), by:session.choreBy};
+    delete session.checks['chore|' + ch.id + '|crew']; save(); render();
+    showModal('<div class="modal card celebrate"><span class="chore-num huge pop">' + ch.num + '</span><h2 class="h1" style="font-size:30px">' + esc(c.name) + ' valide la ' + ch.name + ' !</h2><p>' + CHORE_BY[session.choreBy] + '</p><div class="actions center"><a class="btn primary" href="#defis" data-action="close-modal">Retour aux défis</a><button class="btn" data-action="close-modal">Fermer</button></div></div>');
+  },
+  'chore-mode'(el){ session.choreMode[route().slice(6)] = el.dataset.m; render(); },
+  'chore-mode-close'(el){ closeModal(); session.choreMode[route().slice(6)] = el.dataset.m; render(); window.scrollTo(0, 0); },
+  'by'(el){ session.by = el.dataset.by; el.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  'crit'(el){
+    const key = el.parentNode.dataset.key; const i = +el.dataset.i;
+    const arr = session.checks[key]; arr[i] = !arr[i];
+    el.setAttribute('aria-pressed', arr[i]);
+    const v = $('#validateBtn'); if (v) v.disabled = !arr.every(Boolean);
+  },
+  'validate'(){
+    const c = crew(); const m = MOVE[route().slice(5)]; if (!c || !m || !session.member) return;
+    (c.validations[session.member] = c.validations[session.member] || {})[m.id] = {date:Date.now(), by:session.by};
+    delete session.checks[m.id + '|' + session.member];
+    save();
+    const next = nextMove(m);
+    render();
+    showModal('<div class="modal card celebrate"><span class="badge huge ' + LEVELS[m.lvl].cls + ' pop">' + LEVELS[m.lvl].letter + '</span><h2 class="h1" style="font-size:30px">' + esc(memberName(c, session.member)) + ' valide ' + m.name + ' !</h2><p>Niveau ' + LEVELS[m.lvl].name + ' · ' + (session.by === 'co' ? 'validé par le coach' : 'auto-évaluation') + '</p>' +
+      '<div class="actions center">' + (next ? '<a class="btn primary" href="#defi-' + next.id + '" data-action="close-modal">Défi suivant : ' + next.name + '</a>' : '') + '<button class="btn" data-action="close-modal">Fermer</button></div></div>');
+  },
+  'save-note'(){
+    const c = crew(); const m = MOVE[route().slice(5)]; const t = $('#adjust');
+    if (!t || !t.value.trim()) { toast('Écris d\'abord ce que tu vas changer.'); return; }
+    c.notes.unshift({date:Date.now(), member:session.member, move:m.id, text:t.value.trim()}); save(); render(); toast('Noté dans le carnet');
+  },
+
+  'v-play'(){ togglePlay(); },
+  'look-speed'(el){ session.lookSpeed = +el.dataset.s; const v = $('#vLook'); if (v) { v.defaultPlaybackRate = session.lookSpeed; v.playbackRate = session.lookSpeed; } el.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  'mirror'(el){ session.mirror = !session.mirror; ['#vLook','#vModel'].forEach(id => { const v = $(id); if (v) v.classList.toggle('mirror', session.mirror); }); el.setAttribute('aria-pressed', session.mirror); },
+  'v-frame'(el){ frame(+el.dataset.d); },
+  'v-speed'(el){ session.speed = +el.dataset.s; vids().forEach(v => v.playbackRate = session.speed); el.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  'v-loop'(el){ session.loop = !session.loop; vids().forEach(v => v.loop = session.loop); el.setAttribute('aria-pressed', session.loop); },
+
+  'p-mode'(el){ session.draft.mode = el.dataset.mode; render(); },
+  'bpm'(el){ const d = session.draft; d.bpm = Math.max(80, Math.min(140, d.bpm + +el.dataset.d)); render(); },
+  'add-block'(el){ const fam = el.dataset.fam; session.draft.blocks.push({fam, move:blockOptions(fam)[0], n:1, proc:'Unisson'}); render(); },
+  'b-n'(el){ const b = session.draft.blocks[+el.dataset.i]; b.n = Math.max(1, Math.min(4, b.n + +el.dataset.d)); render(); },
+  'b-move'(el){ const bl = session.draft.blocks, i = +el.dataset.i, j = i + +el.dataset.d; if (j < 0 || j >= bl.length) return; [bl[i], bl[j]] = [bl[j], bl[i]]; render(); },
+  'b-del'(el){ session.draft.blocks.splice(+el.dataset.i, 1); render(); },
+  'save-passage'(){
+    if (!session.draft.blocks.length) { toast('Ajoute au moins un bloc.'); return; }
+    savePassage(); render(); toast('Passage enregistré');
+  },
+  'clip-del'(el){
+    const b = session.draft.blocks[+el.dataset.i]; if (!b || !b.clip) return;
+    clipDel(b.clip); if (clipURLs[b.clip]) { URL.revokeObjectURL(clipURLs[b.clip]); delete clipURLs[b.clip]; }
+    b.clip = null; if (session.draft.id) savePassage(); render();
+  },
+  'open-passage'(el){ const p = crew().passages.find(x => x.id === el.dataset.id); if (p) { session.draft = clone(p); if (route() !== 'passage') location.hash = 'passage'; else render(); } },
+  'new-passage'(){ session.draft = defaultPassage(); session.draft.name = 'Nouveau passage'; render(); },
+  'del-passage'(){ const c = crew(); session.draft.blocks.forEach(b => { if (b.clip) clipDel(b.clip); }); c.passages = c.passages.filter(p => p.id !== session.draft.id); save(); session.draft = null; render(); toast('Passage supprimé'); },
+
+  'bt-format'(el){ session.battle.format = el.dataset.v; render(); },
+  'bt-rounds'(el){ session.battle.rounds = +el.dataset.v; render(); },
+  'bt-secs'(el){ session.battle.secs = +el.dataset.v; render(); },
+  'bt-judges'(el){ session.battle.judges = +el.dataset.v; render(); },
+  'bt-cards'(el){ session.battle.cards = el.dataset.v === '1'; render(); },
+  'bt-start'(){
+    const B = session.battle; B.phase = 'live'; B.turn = 0; B.remaining = B.secs; B.running = false; B.votes = [];
+    B.bonus = {a:0, b:0}; B.card = null; B.extraJudge = 0; B.deck = shuffle(DEFI_CARDS.map(x => x.id));
+    B.jokers = {a:shuffle(JOKERS.map(x => x.id)).slice(0, 2), b:shuffle(JOKERS.map(x => x.id)).slice(0, 2)};
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    render();
+  },
+  't-toggle'(){
+    const B = session.battle;
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch(e) {}
+    if (B.running) { stopBattleTimer(); }
+    else { const fl = document.querySelector('[data-action="t-flip"]'); if (fl) fl.remove(); if (B.remaining <= 0) B.remaining = B.secs; B.endAt = Date.now() + B.remaining * 1000; B.running = true; beep(880, 0.15); battleTimer = setInterval(tick, 200); }
+    const b = $('#tBtn'); if (b) b.innerHTML = B.running ? icon('pause') + ' Pause' : icon('play') + ' Lancer le chrono';
+  },
+  't-next'(){
+    const B = session.battle;
+    if (B.cards && B.card) {
+      const side = currentSide(B);
+      showModal('<div class="modal card celebrate"><span class="dcard-k">Carte défi</span><h2 class="h1" style="font-size:28px">' + CARD[B.card.id].t + '</h2><p>' + esc(sideName(B, side)) + ' a-t-il relevé le défi ?</p><div class="actions center"><button class="btn primary big" data-action="card-result" data-ok="1">Oui, +' + (B.card.double ? 2 : 1) + ' bonus</button><button class="btn big" data-action="card-result" data-ok="0">Non</button></div></div>');
+      return;
+    }
+    advanceBattle();
+  },
+  'card-result'(el){
+    const B = session.battle; const side = currentSide(B);
+    if (el.dataset.ok === '1' && B.card) B.bonus[side] += B.card.double ? 2 : 1;
+    B.card = null; closeModal(); advanceBattle();
+  },
+  'card-draw'(){
+    const B = session.battle; if (!B.deck.length) B.deck = shuffle(DEFI_CARDS.map(x => x.id));
+    B.card = {id:B.deck.pop(), double:false, fresh:true}; render();
+  },
+  'joker'(el){
+    const B = session.battle; const side = currentSide(B); const j = el.dataset.j;
+    const i = B.jokers[side].indexOf(j); if (i < 0) return;
+    if ((j === 'redraw' || j === 'double') && !B.card) { toast('Tire d\'abord ta carte défi.'); return; }
+    B.jokers[side].splice(i, 1);
+    if (j === 'time') { B.remaining += 10; if (B.running) B.endAt += 10000; }
+    if (j === 'redraw') { if (!B.deck.length) B.deck = shuffle(DEFI_CARDS.map(x => x.id)); B.card = {id:B.deck.pop(), double:B.card.double, fresh:true}; }
+    if (j === 'replay') { stopBattleTimer(); B.remaining = B.secs; }
+    if (j === 'double') B.card.double = true;
+    if (j === 'judge') B.extraJudge++;
+    render(); toast('Joker joué : ' + JOKER[j].t);
+  },
+  'bt-revote'(){ const B = session.battle; B.votes = B.votes.map(() => null); render(); },
+  't-reset'(){ const B = session.battle; stopBattleTimer(); B.remaining = B.secs; render(); },
+  't-flip'(){ const B = session.battle; B.first = Math.random() < 0.5 ? 'a' : 'b'; render(); toast(sideName(B, B.first) + ' commence !'); },
+  'bt-quit'(){ stopBattleTimer(); session.battle = defaultBattle(); render(); },
+  'bt-new'(){ const old = session.battle; session.battle = defaultBattle(); session.battle.a = old.a; session.battle.b = old.b; session.battle.format = old.format; render(); },
+  'vote'(el){ const B = session.battle; B.votes[+el.dataset.j] = el.dataset.side; render(); },
+  'bt-save'(){
+    const B = session.battle, c = crew(); if (!c) return;
+    const T = battleTotals(B); if (!T.win) return;
+    c.battles.unshift({date:Date.now(), a:sideName(B, 'a'), b:sideName(B, 'b'), winner:sideName(B, T.win), score:Math.max(T.ta, T.tb) + '–' + Math.min(T.ta, T.tb) + (B.cards ? ' bonus compris' : ''), format:B.format});
+    save(); session.battle = defaultBattle(); render(); toast('Battle enregistrée dans le carnet');
+  },
+
+  'add-member'(){
+    const c = crew(), inp = $('#m-add'); const n = inp && inp.value.trim(); if (!n) return;
+    c.members.push({id:uid(), name:n}); save(); render(); const i2 = $('#m-add'); if (i2) i2.focus();
+  },
+  'del-member'(el){
+    const c = crew(); const mb = c.members.find(x => x.id === el.dataset.id); if (!mb) return;
+    showModal('<div class="modal card"><h2 class="h2">Retirer ' + esc(mb.name) + ' ?</h2><p>Ses validations seront effacées du carnet.</p><div class="actions"><button class="btn hot" data-action="del-member-ok" data-id="' + mb.id + '">Retirer</button><button class="btn" data-action="close-modal">Annuler</button></div></div>');
+  },
+  'del-member-ok'(el){ const c = crew(); c.members = c.members.filter(x => x.id !== el.dataset.id); delete c.validations[el.dataset.id]; save(); closeModal(); render(); },
+  'mood'(el){ session.mood = el.dataset.id; el.parentNode.querySelectorAll('.mood').forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  'save-journal'(){
+    const c = crew(); const ok = $('#j-ok').value.trim(), block = $('#j-block').value.trim(), goal = $('#j-goal').value.trim();
+    if (!ok && !block && !goal && !session.mood) { toast('Remplis au moins une case du bilan.'); return; }
+    c.journal.unshift({date:Date.now(), mood:session.mood, ok, block, goal}); session.mood = null; save(); render(); toast('Bilan enregistré');
+  },
+  'copy-report'(){
+    const txt = report(crew());
+    const fallback = () => showModal('<div class="modal card"><h2 class="h2">Bilan du crew</h2><p class="small">Sélectionne le texte et copie-le.</p><textarea rows="12" readonly>' + esc(txt) + '</textarea><div class="actions"><button class="btn" data-action="close-modal">Fermer</button></div></div>');
+    try { navigator.clipboard.writeText(txt).then(() => toast('Bilan copié'), fallback); } catch(e) { fallback(); }
+  }
+};
+
+document.addEventListener('click', e => {
+  const back = e.target.classList && e.target.classList.contains('modal-back');
+  if (back) { kp = null; closeModal(); return; }
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const fn = A[el.dataset.action];
+  if (fn) fn(el, e);
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.type === 'file' && t.files && t.files[0] && t.dataset.clipFor !== undefined) { addClip(+t.dataset.clipFor, t.files[0]); return; }
+  if (t.type === 'file' && t.files && t.files[0]) {
+    const r = route(); const key = ctxKey(r);
+    if (session.videos[key]) { try { URL.revokeObjectURL(session.videos[key]); } catch(err) {} }
+    session.videos[key] = URL.createObjectURL(t.files[0]);
+    if (key !== 'libre') session.step[stepKey(r)] = 3;
+    render(); return;
+  }
+  if (t.dataset.field && session.draft) { session.draft.blocks[+t.dataset.i][t.dataset.field] = t.value; if (t.dataset.field === 'move') render(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'scrub') seekRatio($('#vMine'), t.value / 1000);
+  else if (t.id === 'scrubModel') seekRatio($('#vModel'), t.value / 1000);
+  else if (t.id === 'p-name' && session.draft) session.draft.name = t.value;
+  else if (t.dataset.custom !== undefined && session.draft) session.draft.blocks[+t.dataset.custom].custom = t.value;
+  else if (t.id === 'bt-a' && session.battle) session.battle.a = t.value;
+  else if (t.id === 'bt-b' && session.battle) session.battle.b = t.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'm-add') { e.preventDefault(); A['add-member'](); }
+  if (e.key === 'Escape') { kp = null; closeModal(); }
+  if (kp && /^[0-9]$/.test(e.key)) kpPress(e.key);
+  if (kp && e.key === 'Backspace') kpPress('x');
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'setupForm') return;
+  e.preventDefault();
+  const f = e.target.elements;
+  const name = f['crewname'].value.trim();
+  if (!lock.cls) return;
+  if (!session.setupNum) { toast('Choisis le numéro du groupe.'); return; }
+  if (!name) return;
+  const members = f['members'].value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 8);
+  makeCrew(lock.cls, session.setupNum, name, members); session.setupNum = null; save(); render();
+});
+
+/* ---------- Démarrage ---------- */
+initOffline();
+function start(data){
+  data = data || {};
+  if (data.draft) session.draft = data.draft;
+  if (data.battle) { session.battle = data.battle; session.battle.running = false; }
+  render();
+}
+try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({draft:session.draft, battle:session.battle})); } catch(e) {}
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else start(window.claude && window.claude.hot ? window.claude.hot.data : {});
+})();
+</script>
+</body>
+</html>
