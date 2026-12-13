@@ -778,32 +778,43 @@ try {
 } catch(e) { storageOK = false; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) { storageOK = false; } }
 /* ---------- Classes et codes ----------
-   Pour changer une classe ou un code : modifier CLASSES / PROF puis republier.
+   Les classes se créent dans l'Espace prof et sont gardées sur chaque tablette.
+   On les copie d'un iPad à l'autre par QR code (Espace prof > Classes).
    Les codes ne sont pas écrits en clair, seulement leur empreinte. */
-const CLASSES = [
+const DEFAULT_CLASSES = [
   {id:'exemple', name:'Exemple', hash:'8yja77dqe7'}   // code d'accès : 1234
 ];
+let CLASSES = DEFAULT_CLASSES.slice();
+try { const kc = JSON.parse(localStorage.getItem('cypher-classes') || 'null'); if (Array.isArray(kc)) CLASSES = kc.filter(k => k && k.id && k.name && k.hash); } catch(e) {}
+function saveClasses(){ try { localStorage.setItem('cypher-classes', JSON.stringify(CLASSES)); } catch(e) {} }
 /* Code prof : 0000 au départ, puis choisi à la première connexion (gardé sur chaque tablette). */
 const PROF_DEFAULT_HASH = '286ym91yn3c'; // 0000
 function profHash(){ try { return localStorage.getItem('cypher-prof-code') || PROF_DEFAULT_HASH; } catch(e) { return PROF_DEFAULT_HASH; } }
 function profCustom(){ return profHash() !== PROF_DEFAULT_HASH; }
 function saveProfHash(h){ try { localStorage.setItem('cypher-prof-code', h); } catch(e) {} }
-function setProfCode(first){
-  askCode(first ? 'Première connexion : choisis ton code prof (4 chiffres)' : 'Nouveau code prof (4 chiffres)', 4, code => {
-    if (code === '0000') { toast('Choisis un autre code que 0000.'); return false; }
+/* Demande un nouveau code de 4 chiffres, deux fois. avoid(code) renvoie un message si le code est refusé. */
+function askNewCode(title, done, avoid){
+  askCode(title, 4, code => {
+    const no = avoid && avoid(code); if (no) { toast(no); return false; }
     setTimeout(() => askCode('Retape le même code', 4, again => {
-      if (again !== code) { toast('Les deux codes sont différents. Recommence.'); setTimeout(() => setProfCode(first), 50); return true; }
-      saveProfHash(codeHash(again)); toast('Code prof enregistré sur cette tablette'); render(); return true;
+      if (again !== code) { toast('Les deux codes sont différents. Recommence.'); setTimeout(() => askNewCode(title, done, avoid), 50); return true; }
+      done(again); return true;
     }), 50);
     return true;
   });
+}
+function setProfCode(first){
+  askNewCode(first ? 'Première connexion : choisis ton code prof (4 chiffres)' : 'Nouveau code prof (4 chiffres)',
+    code => { saveProfHash(codeHash(code)); toast('Code prof enregistré sur cette tablette'); render(); },
+    code => code === '0000' ? 'Choisis un autre code que 0000.' : '');
 }
 const LOCK_MIN = 90, PROF_MIN = 30;
 function cyrb53(str, seed){ seed = seed || 0; let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
 function codeHash(code){ return cyrb53('cypher|' + code).toString(36); }
 function normCls(x){ return String(x || '').toLowerCase().replace(/\s+/g, ''); }
 function clsName(id){ const k = CLASSES.find(x => x.id === id); return k ? k.name : 'Autres'; }
-Object.values(db.crews).forEach(c => { if (!c.cls || (c.cls !== 'autre' && !CLASSES.find(k => k.id === c.cls))) { const k = CLASSES.find(x => normCls(x.name) === normCls(c.classe)); c.cls = k ? k.id : 'autre'; } });
+function fixOrphans(){ Object.values(db.crews).forEach(c => { if (!c.cls || (c.cls !== 'autre' && !CLASSES.find(k => k.id === c.cls))) { const k = CLASSES.find(x => normCls(x.name) === normCls(c.classe)); c.cls = k ? k.id : 'autre'; if (k) c.classe = k.name; } }); }
+fixOrphans();
 if (!db.lastCrew) db.lastCrew = {};
 let lock = {cls:null, at:0};
 try { const l = JSON.parse(localStorage.getItem('cypher-lock') || 'null'); if (l && l.cls) lock = l; } catch(e) {}
@@ -911,6 +922,7 @@ function noCrew(){
 
 function viewGate(){
   return '<section class="hero"><p class="eyebrow">Cypher · Breakdance EPS</p><h1 class="h1">Qui est là ?</h1>' + count8() + '<p class="lead">Touche ta classe puis tape son code.</p></section>' +
+  (CLASSES.length ? '' : '<p class="banner">Aucune classe pour l\'instant. Le prof les crée dans l\'Espace prof.</p>') +
   '<div class="gate-grid">' + CLASSES.map(k => '<button class="gate-btn" data-action="gate-class" data-id="' + k.id + '"><b>' + esc(k.name) + '</b><small>' + plural(classCrews(k.id).length, 'crew', 'crews') + '</small></button>').join('') + '</div>' +
   '<div class="actions"><button class="btn" data-action="gate-prof">' + icon('lock') + ' Espace prof</button></div>' + offlineCard() +
   credit();
@@ -949,6 +961,7 @@ function viewProf(){
   const nLocal = Object.keys(db.crews).length;
   return '<div class="pagehead"><h1 class="tape">Espace prof</h1><p>Fermeture automatique au bout de ' + PROF_MIN + ' minutes.</p></div>' +
   viewSuiviClasse() +
+  viewClasses() +
   '<details class="card manage"><summary><span class="h2">Ouvrir ou gérer les groupes de cette tablette</span><span class="small">' + plural(nLocal, 'groupe enregistré', 'groupes enregistrés') + ' · ouvrir une classe, ouvrir un groupe, supprimer</span></summary>' +
   groups.map(g => { const list = classCrews(g.id);
     return '<section class="subcard"><div class="row" style="justify-content:space-between;align-items:center"><h3 class="h3" style="margin:0">' + esc(g.name) + '</h3><div class="actions">' +
@@ -969,6 +982,54 @@ function viewProf(){
     '<button class="chip" data-action="set-style" data-v="graffiti" aria-pressed="' + (appStyle === 'graffiti') + '">Sombre (graffiti)</button></div>' +
     '<p class="small">Le choix est gardé sur cette tablette. On peut aussi changer avec le bouton lune / soleil en haut de l\'écran.</p></div></section>' +
   '<div class="actions"><button class="btn hot" data-action="lock-all">' + icon('lock') + ' Fermer l\'espace prof</button></div>';
+}
+
+function viewClasses(){
+  return '<section class="card"><h2 class="h2">Classes</h2><p>Les élèves touchent leur classe puis tapent son code de 4 chiffres.</p>' +
+    (CLASSES.length ? '<ul class="entries">' + CLASSES.map(k => '<li class="prof-row"><span><b>' + esc(k.name) + '</b></span><span class="small">' + plural(classCrews(k.id).length, 'crew', 'crews') + ' sur cette tablette</span>' +
+      '<span class="actions"><button class="btn" data-action="cls-code" data-id="' + esc(k.id) + '">Changer le code</button><button class="btn" data-action="cls-rename" data-id="' + esc(k.id) + '">Renommer</button><button class="btn" data-action="cls-del" data-id="' + esc(k.id) + '">Supprimer</button></span></li>').join('') + '</ul>'
+      : '<p class="empty-note">Aucune classe. Ajoute ta première classe.</p>') +
+    '<div class="actions"><button class="btn primary" data-action="cls-add">+ Ajouter une classe</button></div>' +
+    '<div class="subcard"><h3 class="h3">Copier sur un autre iPad</h3><p>Les classes et le code prof sont gardés sur chaque tablette. Pour ne pas tout refaire : touche « Montrer le QR code des réglages » ici, puis sur l\'autre iPad ouvre l\'Espace prof (0000 la première fois), touche « Scanner un carnet » et vise ce QR code.</p>' +
+      '<div class="actions"><button class="btn" data-action="cfg-share"' + (CLASSES.length ? '' : ' disabled') + '>Montrer le QR code des réglages</button></div>' +
+      '<p class="small">Attention : les classes de l\'autre iPad sont remplacées par celles-ci.</p></div></section>';
+}
+function clsForm(id){
+  const k = id ? CLASSES.find(x => x.id === id) : null;
+  showModal('<form class="modal card" id="clsForm" data-id="' + esc(id || '') + '" autocomplete="off"><h2 class="h2">' + (k ? 'Renommer la classe ' + esc(k.name) : 'Nouvelle classe') + '</h2>' +
+    '<div class="field"><label for="cls-name">Nom de la classe</label><input type="text" id="cls-name" maxlength="20" placeholder="ex. 4eA" value="' + esc(k ? k.name : '') + '" required></div>' +
+    (k ? '' : '<p class="small">Ensuite, tu choisiras son code d\'accès (4 chiffres).</p>') +
+    '<div class="actions"><button class="btn primary" type="submit">' + (k ? 'Renommer' : 'Choisir le code') + '</button><button class="btn" type="button" data-action="close-modal">Annuler</button></div></form>');
+  const i = document.getElementById('cls-name'); if (i) { i.focus(); i.select(); }
+}
+function submitClsForm(f){
+  const id = f.dataset.id, name = f.elements['cls-name'].value.trim().slice(0, 20); if (!name) return;
+  if (CLASSES.find(x => x.id !== id && normCls(x.name) === normCls(name))) { toast('Une classe porte déjà ce nom.'); return; }
+  closeModal();
+  if (id) {
+    const k = CLASSES.find(x => x.id === id); if (!k) return;
+    k.name = name; saveClasses();
+    Object.values(db.crews).forEach(c => { if (c.cls === id) c.classe = name; }); save();
+    render(); toast('Classe renommée'); return;
+  }
+  askNewCode('Code de la classe ' + name + ' (4 chiffres)', code => {
+    CLASSES.push({id:'c' + uid(), name, hash:codeHash(code)}); saveClasses(); render(); toast('Classe ' + name + ' ajoutée');
+  });
+}
+function shareConfig(){
+  const data = {classes:CLASSES, prof:profCustom() ? profHash() : null};
+  const text = 'CYPC1:' + b64url(new TextEncoder().encode(JSON.stringify(data)));
+  showModal('<div class="modal card qrbox"><h2 class="h2">Réglages de l\'app</h2><p class="small">' + plural(CLASSES.length, 'classe', 'classes') + (data.prof ? ' et le code prof' : '') + '. Sur l\'autre iPad : Espace prof, « Scanner un carnet », puis vise ce QR code.</p>' +
+    '<canvas id="cfgCanvas" class="qr" aria-label="QR code des réglages"></canvas><div class="actions center"><button class="btn primary" data-action="close-modal">Fermer</button></div></div>');
+  try { QR.draw(document.getElementById('cfgCanvas'), text, 460); } catch(e) { closeModal(); toast('Trop de classes pour un seul QR code.'); }
+}
+function importConfig(text){
+  const o = JSON.parse(new TextDecoder().decode(fromB64url(text.slice(6))));
+  if (!o || !Array.isArray(o.classes)) throw new Error('format');
+  CLASSES = o.classes.filter(k => k && k.id && k.name && k.hash).map(k => ({id:String(k.id), name:String(k.name).slice(0, 20), hash:String(k.hash)}));
+  saveClasses(); if (o.prof) saveProfHash(String(o.prof));
+  fixOrphans(); if (lock.cls && !CLASSES.find(k => k.id === lock.cls)) { lock = {cls:null, at:0}; saveLock(); }
+  save(); return o;
 }
 
 function tile(href, title, sub, stat, accent, ic){
@@ -1448,7 +1509,7 @@ function stopBattleTimer(){ if (battleTimer) { clearInterval(battleTimer); battl
 
 /* ---------- Hors ligne (version hébergée uniquement) ---------- */
 const OFFLINE_BUILD = true;
-const APP_VERSION = 'v13';
+const APP_VERSION = 'v14';
 const VIDEO_CACHE = 'cypher-videos-v1', FONT_CACHE = 'cypher-fonts-v1';
 const offline = {state:'checking', done:0, total:0, error:''};
 function allVideoPaths(){
@@ -1706,6 +1767,16 @@ function loadQrReader(){
 }
 function stopScan(){ if (!scan) return; const ch = scan.changed; clearInterval(scan.timer); if (scan.stream) scan.stream.getTracks().forEach(t => t.stop()); scan = null; if (ch) setTimeout(render, 0); }
 async function feedScan(text){
+  if (/^CYPC1:/.test(text || '') && scan) {
+    if (scan.doneSids.cfg) return; scan.doneSids.cfg = true;
+    try {
+      const o = importConfig(text); scan.changed = true;
+      beep(660, 0.12); setTimeout(() => beep(880, 0.18), 140);
+      setScan('Réglages reçus : ' + plural(CLASSES.length, 'classe', 'classes') + (o.prof ? ' et le code prof' : '') + '.');
+      const ul = document.getElementById('scanDone'); if (ul) { const li = document.createElement('li'); li.textContent = '✓ Classes : ' + CLASSES.map(k => k.name).join(', '); ul.prepend(li); }
+    } catch(e) { scan.doneSids.cfg = false; setScan('Ces réglages n\'ont pas pu être lus. Réessaie.'); }
+    return;
+  }
   const m = /^CYP1:([a-z0-9]{4}):(\d+)\/(\d+):([\s\S]*)$/.exec(text || ''); if (!m || !scan) return;
   const sid = m[1], i = +m[2], n = +m[3], part = m[4];
   if (scan.doneSids[sid]) return;
@@ -1768,8 +1839,8 @@ function suiviList(cls){
 }
 function suiviCount(cls){ return suiviList(cls).length; }
 function profCls(){
-  if (session.profCls) return session.profCls;
-  const k = CLASSES.find(k => suiviCount(k.id)); return k ? k.id : CLASSES[0].id;
+  if (session.profCls && CLASSES.find(k => k.id === session.profCls)) return session.profCls;
+  const k = CLASSES.find(k => suiviCount(k.id)); return k ? k.id : (CLASSES[0] ? CLASSES[0].id : 'autre');
 }
 function suiviCard(h){
   const c = h.c, last = c.journal[0], md = last && MOODS.find(m => m.id === last.mood);
@@ -2020,6 +2091,23 @@ const A = {
   },
   'kp'(el){ kpPress(el.dataset.k); },
   'prof-code'(){ if (prof.on) setProfCode(false); },
+  'cls-add'(){ if (prof.on) clsForm(null); },
+  'cls-rename'(el){ if (prof.on) clsForm(el.dataset.id); },
+  'cls-code'(el){
+    const k = CLASSES.find(x => x.id === el.dataset.id); if (!k || !prof.on) return;
+    askNewCode('Nouveau code de la classe ' + k.name + ' (4 chiffres)', code => { k.hash = codeHash(code); saveClasses(); render(); toast('Code de la classe ' + k.name + ' changé'); });
+  },
+  'cls-del'(el){
+    const k = CLASSES.find(x => x.id === el.dataset.id); if (!k || !prof.on) return; const n = classCrews(k.id).length;
+    showModal('<div class="modal card"><h2 class="h2">Supprimer la classe ' + esc(k.name) + ' ?</h2><p>Les élèves ne pourront plus l\'ouvrir.' + (n ? ' Ses ' + plural(n, 'crew', 'crews') + ' restent sur cette tablette, rangés dans « Autres (sans classe) ».' : '') + '</p><div class="actions"><button class="btn hot" data-action="cls-del-ok" data-id="' + esc(k.id) + '">Supprimer</button><button class="btn" data-action="close-modal">Annuler</button></div></div>');
+  },
+  'cls-del-ok'(el){
+    const id = el.dataset.id; CLASSES = CLASSES.filter(k => k.id !== id); saveClasses();
+    Object.values(db.crews).forEach(c => { if (c.cls === id) c.cls = 'autre'; });
+    if (lock.cls === id) { lock = {cls:null, at:0}; saveLock(); }
+    save(); closeModal(); render(); toast('Classe supprimée');
+  },
+  'cfg-share'(){ if (prof.on) shareConfig(); },
   'upd-check'(){ checkUpdate(); },
   'qr-export'(){ exportQr(); },
   'qr-next'(){ if (!qrShow) return; qrShow.i = (qrShow.i + 1) % qrShow.codes.length; paintQr(); },
@@ -2242,6 +2330,7 @@ document.addEventListener('keydown', e => {
   if (kp && e.key === 'Backspace') kpPress('x');
 });
 document.addEventListener('submit', e => {
+  if (e.target.id === 'clsForm') { e.preventDefault(); submitClsForm(e.target); return; }
   if (e.target.id !== 'setupForm') return;
   e.preventDefault();
   const f = e.target.elements;

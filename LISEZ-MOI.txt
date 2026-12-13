@@ -25,11 +25,19 @@ Vidéos : elles sont dans le dossier "videos". Un fichier ne doit pas dépasser 
 (25 Mo s'il est envoyé depuis le site GitHub).
 
 Codes d'accès :
-- Classe "Exemple" : code 1234 (pour les élèves).
-- Espace prof : 0000 à la première connexion, puis l'app demande de choisir son propre code
-  (4 chiffres). Ce code est gardé sur chaque iPad : il faut le choisir une fois par iPad.
+- Espace prof : 0000 à la première connexion, puis l'app demande de choisir son propre code (4 chiffres).
   On peut le changer ensuite dans Espace prof > "Changer le code prof".
-- Pour ajouter ou modifier des classes : liste CLASSES dans index.html.
+- Classes : au départ, une classe "Exemple" (code 1234).
+  Dans Espace prof > Classes : ajouter une classe (nom + code de 4 chiffres), changer son code,
+  la renommer ou la supprimer.
+
+Les classes et le code prof sont gardés sur chaque iPad. Pour les copier sur un autre iPad :
+1. iPad déjà réglé : Espace prof > Classes > "Montrer le QR code des réglages".
+2. Autre iPad : Espace prof (0000 la première fois, on peut annuler le choix du code),
+   puis "Scanner un carnet", et viser le QR code.
+   Les classes et le code prof de cet iPad sont remplacés par ceux du premier.
+Créez toutes les classes sur un seul iPad, puis copiez-les : ainsi les classes sont les mêmes partout
+et le suivi par QR code range bien chaque groupe dans sa classe.
 
 Suivi centralisé (QR codes) :
 - Tablette du groupe : Carnet > "Envoyer au prof (QR code)". Les codes défilent tout seuls.

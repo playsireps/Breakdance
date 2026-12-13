@@ -1,5 +1,5 @@
-/* Cypher Breakdance : fonctionnement hors ligne (v13) */
-const SHELL = 'cypher-shell-v13';
+/* Cypher Breakdance : fonctionnement hors ligne (v14) */
+const SHELL = 'cypher-shell-v14';
 const VIDEOS = 'cypher-videos-v1';
 const FONTS = 'cypher-fonts-v1';
 const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
