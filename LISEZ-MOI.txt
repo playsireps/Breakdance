@@ -1,9 +1,12 @@
-CYPHER BREAKDANCE - mise en ligne sur Netlify
+CYPHER BREAKDANCE - mise en ligne avec GitHub Pages
 
-1. Sur un ordinateur, décompresse ce dossier.
-2. Va sur https://app.netlify.com/drop (crée un compte gratuit si besoin).
-3. Glisse le dossier "cypher-breakdance" entier dans la zone de dépôt.
-4. Netlify te donne une adresse en https. Tu peux la renommer dans les réglages du site.
+Adresse de l'app : https://playsireps.github.io/Breakdance/
+
+Activer la publication (une seule fois) :
+1. Sur https://github.com/playsireps/Breakdance, ouvre "Settings" puis "Pages" (menu de gauche).
+2. Dans "Build and deployment" > "Source", choisis "Deploy from a branch".
+3. Branche "main", dossier "/ (root)", puis "Save".
+4. Attends 1 à 2 minutes : l'adresse ci-dessus s'affiche en haut de la page "Pages".
 
 Sur chaque iPad, au wifi :
 1. Ouvre l'adresse dans Safari (pas en navigation privée).
@@ -12,11 +15,17 @@ Sur chaque iPad, au wifi :
 4. Attends le message "Prête hors ligne", puis crée le crew.
 Ensuite, l'app fonctionne sans wifi.
 
-Mise à jour : glisse le nouveau dossier sur la page "Deploys" du même site Netlify.
+Mise à jour : modifie ou ajoute les fichiers dans le dépôt GitHub (branche main).
+GitHub republie tout seul en 1 à 2 minutes.
+Pense à changer le numéro de version (APP_VERSION dans index.html, et "v.." aux deux endroits de sw.js),
+sinon les iPad ne verront pas la nouvelle version.
 Les tablettes récupèrent la nouvelle version au prochain lancement avec du wifi.
+
+Vidéos : elles sont dans le dossier "videos". Un fichier ne doit pas dépasser 100 Mo
+(25 Mo s'il est envoyé depuis le site GitHub).
 
 Suivi centralisé (QR codes) :
 - Tablette du groupe : Carnet > "Envoyer au prof (QR code)". Les codes défilent tout seuls.
 - Tablette du prof : Espace prof > "Scanner un carnet", autoriser la caméra, viser l'écran.
 - Le lecteur de QR code se télécharge à la première utilisation : ouvre le scanner une fois au wifi.
-- Les carnets reçus sont dans Espace prof > "Ouvrir le suivi". Rien ne passe par Internet.
+- Les carnets reçus sont dans Espace prof > "Suivi de classe". Rien ne passe par Internet.
