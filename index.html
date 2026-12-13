@@ -781,16 +781,23 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e)
    Pour changer une classe ou un code : modifier CLASSES / PROF puis republier.
    Les codes ne sont pas écrits en clair, seulement leur empreinte. */
 const CLASSES = [
-  {id:'4eA', name:'4eA', hash:'19qtilgjrra'},
-  {id:'4eB', name:'4eB', hash:'nv4wngf7li'},
-  {id:'4eC', name:'4eC', hash:'6tlbzxrpi4'},
-  {id:'4eD', name:'4eD', hash:'15ggog1tms6'},
-  {id:'4eE', name:'4eE', hash:'1eyx0jow5aa'},
-  {id:'4eF', name:'4eF', hash:'20jw7czmr01'},
-  {id:'4eG', name:'4eG', hash:'3hanbu37ny'},
-  {id:'4eH', name:'4eH', hash:'1az9eqr4nws'}
+  {id:'exemple', name:'Exemple', hash:'8yja77dqe7'}   // code d'accès : 1234
 ];
-const PROF_HASH = '2c87r17525r';
+/* Code prof : 0000 au départ, puis choisi à la première connexion (gardé sur chaque tablette). */
+const PROF_DEFAULT_HASH = '286ym91yn3c'; // 0000
+function profHash(){ try { return localStorage.getItem('cypher-prof-code') || PROF_DEFAULT_HASH; } catch(e) { return PROF_DEFAULT_HASH; } }
+function profCustom(){ return profHash() !== PROF_DEFAULT_HASH; }
+function saveProfHash(h){ try { localStorage.setItem('cypher-prof-code', h); } catch(e) {} }
+function setProfCode(first){
+  askCode(first ? 'Première connexion : choisis ton code prof (4 chiffres)' : 'Nouveau code prof (4 chiffres)', 4, code => {
+    if (code === '0000') { toast('Choisis un autre code que 0000.'); return false; }
+    setTimeout(() => askCode('Retape le même code', 4, again => {
+      if (again !== code) { toast('Les deux codes sont différents. Recommence.'); setTimeout(() => setProfCode(first), 50); return true; }
+      saveProfHash(codeHash(again)); toast('Code prof enregistré sur cette tablette'); render(); return true;
+    }), 50);
+    return true;
+  });
+}
 const LOCK_MIN = 90, PROF_MIN = 30;
 function cyrb53(str, seed){ seed = seed || 0; let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
 function codeHash(code){ return cyrb53('cypher|' + code).toString(36); }
@@ -927,7 +934,7 @@ function viewSetup(){
   if (prof.on && !lock.cls) return '<div class="card"><h2 class="h2">Aucun crew ouvert</h2><p>Ouvre une classe ou un crew depuis l\'espace prof.</p><div class="actions"><a class="btn primary" href="#prof">Espace prof</a></div></div>';
   const others = classCrews(lock.cls);
   return '<section class="hero"><p class="eyebrow">Classe ' + esc(clsName(lock.cls)) + '</p><h1 class="h1">' + (others.length ? 'Choisis ton crew' : 'Monte ton crew') + '</h1>' + count8() + '</section>' + offlineCard() +
-  (others.length ? '<div class="card"><h2 class="h2">Crews de la ' + esc(clsName(lock.cls)) + ' sur cette tablette</h2><div class="chips">' +
+  (others.length ? '<div class="card"><h2 class="h2">Crews de la classe ' + esc(clsName(lock.cls)) + ' sur cette tablette</h2><div class="chips">' +
     others.map(o => '<button class="chip" data-action="use-crew" data-id="' + o.id + '">' + esc(o.name) + ' · G' + esc(o.num) + '</button>').join('') + '</div></div>' : '') +
   '<form class="card" id="setupForm" autocomplete="off">' +
     '<h2 class="h2">' + (others.length ? 'Ou crée un nouveau crew' : 'Nouveau crew') + '</h2>' +
@@ -954,6 +961,9 @@ function viewProf(){
       ? '<div class="actions"><button class="btn primary" data-action="upd-check">Vérifier les mises à jour</button><button class="btn" data-action="upd-force">Forcer la mise à jour</button></div>' +
         '<p class="small" id="updStatus">À faire au wifi. « Forcer la mise à jour » recharge l\'app depuis Internet : les crews, les carnets et les vidéos restent sur la tablette.</p>'
       : '<p class="small">Version de travail (aperçu Claude) : les mises à jour se font sur GitHub.</p>') + '</section>' +
+  '<section class="card"><h2 class="h2">Code prof</h2><p>' + (profCustom() ? 'Ton code prof est enregistré sur cette tablette.' : 'Le code est encore 0000 : choisis ton propre code.') + '</p>' +
+    '<div class="actions"><button class="btn' + (profCustom() ? '' : ' primary') + '" data-action="prof-code">Changer le code prof</button></div>' +
+    '<p class="small">Le code est gardé sur cette tablette uniquement : sur chaque iPad, il faut le choisir à la première connexion.</p></section>' +
   '<section class="card"><h2 class="h2">Thème de l\'app</h2><div class="stylebox"><div class="chips">' +
     '<button class="chip" data-action="set-style" data-v="minimal" aria-pressed="' + (appStyle === 'minimal') + '">Clair</button>' +
     '<button class="chip" data-action="set-style" data-v="graffiti" aria-pressed="' + (appStyle === 'graffiti') + '">Sombre (graffiti)</button></div>' +
@@ -1438,7 +1448,7 @@ function stopBattleTimer(){ if (battleTimer) { clearInterval(battleTimer); battl
 
 /* ---------- Hors ligne (version hébergée uniquement) ---------- */
 const OFFLINE_BUILD = true;
-const APP_VERSION = 'v12';
+const APP_VERSION = 'v13';
 const VIDEO_CACHE = 'cypher-videos-v1', FONT_CACHE = 'cypher-fonts-v1';
 const offline = {state:'checking', done:0, total:0, error:''};
 function allVideoPaths(){
@@ -1789,9 +1799,9 @@ function viewSuiviClasse(){
   const cls = profCls(), list = suiviList(cls), nQr = list.filter(h => h.src === 'qr').length;
   return '<section class="card"><h2 class="h2">Suivi de classe</h2><p>Choisis une classe pour voir le carnet de tous ses groupes : ceux de cette tablette et ceux reçus par QR code.</p>' +
     '<div class="chips">' + CLASSES.map(k => { const n = suiviCount(k.id); return '<button class="chip" data-action="suivi-cls" data-v="' + k.id + '" aria-pressed="' + (cls === k.id) + '">' + esc(k.name) + (n ? ' · ' + n : '') + '</button>'; }).join('') + '</div>' +
-    '<div class="actions"><button class="btn primary" data-action="scan-start">' + icon('cam') + ' Scanner un carnet</button>' + (list.length ? '<button class="btn" data-action="suivi-copy">Copier le suivi de la ' + esc(clsName(cls)) + '</button>' : '') + '</div>' +
+    '<div class="actions"><button class="btn primary" data-action="scan-start">' + icon('cam') + ' Scanner un carnet</button>' + (list.length ? '<button class="btn" data-action="suivi-copy">Copier le suivi de la classe ' + esc(clsName(cls)) + '</button>' : '') + '</div>' +
     '<p class="small">' + esc(clsName(cls)) + ' : ' + plural(list.length, 'groupe', 'groupes') + (nQr ? ' (dont ' + nQr + ' reçu' + (nQr > 1 ? 's' : '') + ' par QR code)' : '') + '. Pour mettre à jour un groupe, scanne à nouveau sa tablette.</p></section>' +
-    (list.length ? list.map(suiviCard).join('') : '<div class="card"><p class="empty-note">Aucun carnet pour la ' + esc(clsName(cls)) + '. Sur la tablette de chaque groupe : Carnet, puis « Envoyer au prof (QR code) ». Ensuite, touche « Scanner un carnet ».</p></div>');
+    (list.length ? list.map(suiviCard).join('') : '<div class="card"><p class="empty-note">Aucun carnet pour la classe ' + esc(clsName(cls)) + '. Sur la tablette de chaque groupe : Carnet, puis « Envoyer au prof (QR code) ». Ensuite, touche « Scanner un carnet ».</p></div>');
 }
 
 /* ---------- Mises à jour (version hébergée) ---------- */
@@ -1953,7 +1963,7 @@ function report(c){
 const A = {
   'pick-num'(el){ session.setupNum = +el.dataset.num; el.parentNode.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === el)); },
   'demo'(){
-    const c = makeCrew(lock.cls || '4eF', 1, 'Crew exemple', ['Lina','Max','Sacha','Inès']);
+    const c = makeCrew(lock.cls || 'exemple', 1, 'Crew exemple', ['Lina','Max','Sacha','Inès']);
     const [l, m, s] = c.members; const t = Date.now();
     c.validations[l.id] = {'indian-step':{date:t, by:'co'}, 'salsa-step':{date:t, by:'auto'}, 'baby-freeze':{date:t, by:'co'}, 'three-step':{date:t, by:'co'}};
     c.validations[m.id] = {'indian-step':{date:t, by:'auto'}, 'three-step':{date:t, by:'co'}};
@@ -1968,19 +1978,19 @@ const A = {
   'switch-crew'(){
     const c = crew();
     const list = prof.on ? Object.values(db.crews) : classCrews(lock.cls);
-    showModal('<div class="modal card"><h2 class="h2">' + (prof.on ? 'Crews de cette tablette' : 'Crews de la ' + esc(clsName(lock.cls))) + '</h2><div class="chips">' + list.map(o => '<button class="chip" data-action="use-crew" data-id="' + o.id + '" aria-pressed="' + (c && o.id === c.id) + '">' + esc(o.name) + ' · ' + esc(o.classe) + '</button>').join('') + '</div>' +
+    showModal('<div class="modal card"><h2 class="h2">' + (prof.on ? 'Crews de cette tablette' : 'Crews de la classe ' + esc(clsName(lock.cls))) + '</h2><div class="chips">' + list.map(o => '<button class="chip" data-action="use-crew" data-id="' + o.id + '" aria-pressed="' + (c && o.id === c.id) + '">' + esc(o.name) + ' · ' + esc(o.classe) + '</button>').join('') + '</div>' +
       '<div class="actions"><button class="btn primary" data-action="new-crew">+ Nouveau crew</button>' + (c ? '<button class="btn" data-action="ask-del-crew">Supprimer ce crew</button>' : '') + '<button class="btn" data-action="close-modal">Fermer</button></div></div>');
   },
   'ask-del-crew'(){
     const c = crew(); if (!c) return;
-    if (!prof.on) { askCode('Code prof pour supprimer un crew', 6, code => { if (codeHash(code) !== PROF_HASH) return false; prof = {on:true, at:Date.now()}; setTimeout(() => A['ask-del-crew'](), 50); return true; }); return; }
+    if (!prof.on) { askCode('Code prof pour supprimer un crew', 4, code => { if (codeHash(code) !== profHash()) return false; prof = {on:true, at:Date.now()}; setTimeout(() => A['ask-del-crew'](), 50); return true; }); return; }
     showModal('<div class="modal card"><h2 class="h2">Supprimer « ' + esc(c.name) + ' » ?</h2><p>Tout son carnet sera effacé de cette tablette. Impossible de revenir en arrière.</p><div class="actions"><button class="btn hot" data-action="del-crew">Supprimer</button><button class="btn" data-action="close-modal">Annuler</button></div></div>');
   },
   'del-crew'(){ const c = crew(); if (c) delete db.crews[c.id]; db.activeCrew = null; save(); closeModal(); location.hash = 'accueil'; render(); },
   'close-modal'(){ closeModal(); },
   'gate-class'(el){
     const k = CLASSES.find(x => x.id === el.dataset.id); if (!k) return;
-    askCode('Code de la ' + k.name, 4, code => {
+    askCode('Code de la classe ' + k.name, 4, code => {
       if (codeHash(code) !== k.hash) return false;
       lock = {cls:k.id, at:Date.now()}; saveLock(); resetSession();
       const last = db.lastCrew[k.id]; db.activeCrew = last && db.crews[last] && db.crews[last].cls === k.id ? last : null; save();
@@ -1988,9 +1998,11 @@ const A = {
     });
   },
   'gate-prof'(){
-    askCode('Code prof', 6, code => {
-      if (codeHash(code) !== PROF_HASH) return false;
-      prof = {on:true, at:Date.now()}; resetSession(); location.hash = 'prof'; render(); return true;
+    askCode(profCustom() ? 'Code prof' : 'Code prof (0000 à la première connexion)', 4, code => {
+      if (codeHash(code) !== profHash()) return false;
+      prof = {on:true, at:Date.now()}; resetSession(); location.hash = 'prof'; render();
+      if (!profCustom()) setTimeout(() => setProfCode(true), 50);
+      return true;
     });
   },
   'lock-all'(){ lock = {cls:null, at:0}; saveLock(); prof = {on:false, at:0}; resetSession(); closeModal(); location.hash = 'accueil'; render(); window.scrollTo(0, 0); },
@@ -2007,6 +2019,7 @@ const A = {
     try { navigator.clipboard.writeText(txt).then(() => toast('Bilans de la classe copiés'), fallback); } catch(e) { fallback(); }
   },
   'kp'(el){ kpPress(el.dataset.k); },
+  'prof-code'(){ if (prof.on) setProfCode(false); },
   'upd-check'(){ checkUpdate(); },
   'qr-export'(){ exportQr(); },
   'qr-next'(){ if (!qrShow) return; qrShow.i = (qrShow.i + 1) % qrShow.codes.length; paintQr(); },

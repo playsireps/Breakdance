@@ -24,6 +24,13 @@ Les tablettes récupèrent la nouvelle version au prochain lancement avec du wif
 Vidéos : elles sont dans le dossier "videos". Un fichier ne doit pas dépasser 100 Mo
 (25 Mo s'il est envoyé depuis le site GitHub).
 
+Codes d'accès :
+- Classe "Exemple" : code 1234 (pour les élèves).
+- Espace prof : 0000 à la première connexion, puis l'app demande de choisir son propre code
+  (4 chiffres). Ce code est gardé sur chaque iPad : il faut le choisir une fois par iPad.
+  On peut le changer ensuite dans Espace prof > "Changer le code prof".
+- Pour ajouter ou modifier des classes : liste CLASSES dans index.html.
+
 Suivi centralisé (QR codes) :
 - Tablette du groupe : Carnet > "Envoyer au prof (QR code)". Les codes défilent tout seuls.
 - Tablette du prof : Espace prof > "Scanner un carnet", autoriser la caméra, viser l'écran.
