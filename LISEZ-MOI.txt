@@ -8,7 +8,7 @@ CYPHER BREAKDANCE - mise en ligne sur Netlify
 Sur chaque iPad, au wifi :
 1. Ouvre l'adresse dans Safari (pas en navigation privée).
 2. Touche Partager, puis "Sur l'écran d'accueil".
-3. Ouvre l'app depuis cette nouvelle icône : le téléchargement des vidéos démarre (environ 100 Mo).
+3. Ouvre l'app depuis cette nouvelle icône : le téléchargement des vidéos démarre (environ 175 Mo).
 4. Attends le message "Prête hors ligne", puis crée le crew.
 Ensuite, l'app fonctionne sans wifi.
 
