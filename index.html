@@ -813,9 +813,74 @@ function cyrb53(str, seed){ seed = seed || 0; let h1 = 0xdeadbeef ^ seed, h2 = 0
 function codeHash(code){ return cyrb53('cypher|' + code).toString(36); }
 function normCls(x){ return String(x || '').toLowerCase().replace(/\s+/g, ''); }
 function clsName(id){ const k = CLASSES.find(x => x.id === id); return k ? k.name : 'Autres'; }
-function fixOrphans(){ Object.values(db.crews).forEach(c => { if (!c.cls || (c.cls !== 'autre' && !CLASSES.find(k => k.id === c.cls))) { const k = CLASSES.find(x => normCls(x.name) === normCls(c.classe)); c.cls = k ? k.id : 'autre'; if (k) c.classe = k.name; } }); }
-fixOrphans();
+function fixOrphans(){ Object.values(db.crews).forEach(c => { if (c.demo && !CLASSES.find(k => k.id === c.cls)) { removeCrew(c.id); return; } if (!c.cls || (c.cls !== 'autre' && !CLASSES.find(k => k.id === c.cls))) { const k = CLASSES.find(x => normCls(x.name) === normCls(c.classe)); c.cls = k ? k.id : 'autre'; if (k) c.classe = k.name; } }); }
+function removeCrew(id){
+  delete db.crews[id]; if (db.activeCrew === id) db.activeCrew = null;
+  if (db.lastCrew) Object.keys(db.lastCrew).forEach(k => { if (db.lastCrew[k] === id) delete db.lastCrew[k]; });
+}
 if (!db.lastCrew) db.lastCrew = {};
+fixOrphans();
+
+/* ---------- Classe d'exemple : des crews fictifs pour découvrir l'app ---------- */
+const DEMO_ID = 'exemple';
+function demoCrews(){ return Object.values(db.crews).filter(c => c.demo); }
+function seedDemo(){
+  const now = Date.now(), day = n => now - n * 86400000;
+  const mk = (num, name, names) => {
+    const id = uid();
+    const c = {id, cls:DEMO_ID, classe:clsName(DEMO_ID), num, name, demo:true, members:names.map(n => ({id:uid(), name:n})),
+      validations:{}, choreos:{}, choreSolo:{}, notes:[], passages:[], battles:[], journal:[], created:day(21)};
+    db.crews[id] = c; return c;
+  };
+  const val = (c, i, list) => { const v = c.validations[c.members[i].id] = {}; list.forEach(([id, d, by]) => { v[id] = {date:day(d), by:by || 'co'}; }); };
+
+  /* Crew 1 : bien avancé, toutes les familles */
+  const a = mk(1, 'Les Freezers', ['Lina', 'Max', 'Sacha', 'Inès']);
+  val(a, 0, [['indian-step', 20], ['indian-step-variantes', 13, 'auto'], ['salsa-step', 13], ['descente-genou', 13], ['three-step', 6], ['six-step', 2], ['cc', 1], ['baby-freeze', 6], ['chair-freeze', 2]]);
+  val(a, 1, [['front-step', 20, 'auto'], ['indian-step', 20], ['descente-genou', 13], ['one-step', 13], ['three-step', 6], ['baby-freeze', 2]]);
+  val(a, 2, [['indian-step', 20], ['two-step', 13, 'auto'], ['descente-genou', 6], ['one-step', 6], ['shoulder-freeze', 2]]);
+  val(a, 3, [['front-step', 20], ['back-step', 13], ['back-step-variante-1', 6, 'auto'], ['descente-genou', 6], ['descente-dos', 2], ['three-step', 2], ['baby-freeze', 6], ['side-freeze', 2]]);
+  a.choreSolo.c1 = {}; a.members.forEach((m, i) => { a.choreSolo.c1[m.id] = {date:day(6 - i), by:i % 2 ? 'auto' : 'co'}; });
+  a.choreos.c1 = {date:day(2), by:'autre'};
+  a.choreSolo.c2 = {[a.members[0].id]:{date:day(1), by:'co'}};
+  a.passages.push({id:uid(), name:'Passage battle de Lina', mode:'solo', bpm:110, blocks:[
+    {fam:'toprock', move:'Indian step', n:2, proc:'Unisson'}, {fam:'toprock', move:'Salsa step', n:1, proc:'Unisson'},
+    {fam:'descente', move:'Descente genoux & glissade', n:1, proc:'Unisson'}, {fam:'footwork', move:'6-step', n:2, proc:'Unisson'},
+    {fam:'freeze', move:'Chair freeze', n:1, proc:'Unisson'}, {fam:'sortie', move:'Retour debout', n:1, proc:'Unisson'}]});
+  a.passages.push({id:uid(), name:'Notre chorée de groupe', mode:'groupe', bpm:100, blocks:[
+    {fam:'toprock', move:'Front step', n:2, proc:'Unisson'}, {fam:'toprock', move:'Indian step', n:1, proc:'Canon'},
+    {fam:'descente', move:'Descente genoux & glissade', n:1, proc:'Cascade'}, {fam:'footwork', move:'3-step', n:2, proc:'Miroir'},
+    {fam:'freeze', move:'Mouvement perso', custom:'La pyramide', n:1, proc:'Unisson'}, {fam:'sortie', move:'Sortie perso', custom:'Salut en ligne', n:1, proc:'Unisson'}]});
+  a.journal.push(
+    {date:day(2), mood:'super', ok:'On a validé la Chorée 1 tous ensemble, synchro jusqu\'au freeze.', block:'Le 6-step est encore trop lent pour Max et Sacha.', goal:'Enchaîner le 6-step sur la musique sans s\'arrêter.'},
+    {date:day(6), mood:'bien', ok:'Tout le monde tient le baby freeze 2 temps.', block:'La descente sur le dos fait peur.', goal:'Travailler la descente dos sur le tapis avec un pareur.'},
+    {date:day(13), mood:'bof', ok:'Indian step validé par 3 membres.', block:'On perd le rythme quand on descend au sol.', goal:'Compter les 8 à voix haute pendant la descente.'});
+  a.notes.push(
+    {date:day(3), member:a.members[1].id, move:'six-step', text:'Je change de main plus tôt, avant que mes jambes passent.'},
+    {date:day(7), member:a.members[2].id, move:'baby-freeze', text:'Je cale mieux mon coude avant de lever les pieds.'});
+  a.battles.push({date:day(2), a:'Les Freezers', b:'Soul Rockers', winner:'Les Freezers', score:'4–2 bonus compris', format:'crew'});
+
+  /* Crew 2 : en cours, quelques validations */
+  const b = mk(2, 'Soul Rockers', ['Nora', 'Yanis', 'Léo']);
+  val(b, 0, [['front-step', 13], ['indian-step', 6], ['descente-genou', 6], ['one-step', 2], ['baby-freeze', 2, 'auto']]);
+  val(b, 1, [['indian-step', 13, 'auto'], ['salsa-step', 6], ['pied-casse', 2], ['descente-genou', 2]]);
+  val(b, 2, [['front-step', 13], ['one-step', 6, 'auto']]);
+  b.choreSolo.c1 = {[b.members[0].id]:{date:day(3), by:'co'}, [b.members[1].id]:{date:day(2), by:'auto'}};
+  b.passages.push({id:uid(), name:'Premier passage', mode:'solo', bpm:110, blocks:[
+    {fam:'toprock', move:'Indian step', n:2, proc:'Unisson'}, {fam:'descente', move:'Descente genoux & glissade', n:1, proc:'Unisson'},
+    {fam:'footwork', move:'One step', n:2, proc:'Unisson'}, {fam:'freeze', move:'Baby freeze', n:1, proc:'Unisson'}, {fam:'sortie', move:'Retour debout', n:1, proc:'Unisson'}]});
+  b.journal.push({date:day(2), mood:'dur', ok:'Yanis a validé le pied cassé.', block:'Léo n\'a pas encore validé la Chorée 1 en solo.', goal:'Aider Léo à apprendre la chorée avec la vue de dos.'});
+  b.notes.push({date:day(2), member:b.members[2].id, move:'indian-step', text:'Je pose le pied sur le temps, pas après.'});
+  b.battles.push({date:day(2), a:'Les Freezers', b:'Soul Rockers', winner:'Les Freezers', score:'4–2 bonus compris', format:'crew'});
+
+  db.lastCrew[DEMO_ID] = a.id; db.demoSeeded = true; save();
+}
+if (!db.demoSeeded && CLASSES.find(k => k.id === DEMO_ID)) seedDemo();
+function restoreDemo(){
+  demoCrews().forEach(c => removeCrew(c.id));
+  if (!CLASSES.find(k => k.id === DEMO_ID)) { CLASSES.unshift(Object.assign({}, DEFAULT_CLASSES[0])); saveClasses(); }
+  seedDemo();
+}
 let lock = {cls:null, at:0};
 try { const l = JSON.parse(localStorage.getItem('cypher-lock') || 'null'); if (l && l.cls) lock = l; } catch(e) {}
 function saveLock(){ try { localStorage.setItem('cypher-lock', JSON.stringify(lock)); } catch(e) {} }
@@ -986,10 +1051,14 @@ function viewProf(){
 
 function viewClasses(){
   return '<section class="card"><h2 class="h2">Classes</h2><p>Les élèves touchent leur classe puis tapent son code de 4 chiffres.</p>' +
-    (CLASSES.length ? '<ul class="entries">' + CLASSES.map(k => '<li class="prof-row"><span><b>' + esc(k.name) + '</b></span><span class="small">' + plural(classCrews(k.id).length, 'crew', 'crews') + ' sur cette tablette</span>' +
+    (CLASSES.length ? '<ul class="entries">' + CLASSES.map(k => '<li class="prof-row"><span><b>' + esc(k.name) + '</b>' + (k.id === DEMO_ID ? ' <span class="small">· classe d\'exemple</span>' : '') + '</span><span class="small">' + plural(classCrews(k.id).length, 'crew', 'crews') + ' sur cette tablette</span>' +
       '<span class="actions"><button class="btn" data-action="cls-code" data-id="' + esc(k.id) + '">Changer le code</button><button class="btn" data-action="cls-rename" data-id="' + esc(k.id) + '">Renommer</button><button class="btn" data-action="cls-del" data-id="' + esc(k.id) + '">Supprimer</button></span></li>').join('') + '</ul>'
       : '<p class="empty-note">Aucune classe. Ajoute ta première classe.</p>') +
     '<div class="actions"><button class="btn primary" data-action="cls-add">+ Ajouter une classe</button></div>' +
+    '<div class="subcard"><h3 class="h3">Classe d\'exemple</h3>' + (CLASSES.find(k => k.id === DEMO_ID)
+      ? '<p>La classe « ' + esc(clsName(DEMO_ID)) + ' » (code 1234) contient ' + plural(demoCrews().length, 'crew fictif', 'crews fictifs') + ' pour découvrir l\'app : progression, chorées, passages, battles, bilans. Ils apparaissent aussi dans le suivi de classe.</p>' +
+        '<div class="actions"><button class="btn" data-action="cls-del" data-id="' + DEMO_ID + '">Supprimer la classe d\'exemple</button><button class="btn" data-action="demo-restore">Remettre les exemples à zéro</button></div>'
+      : '<p>Tu as supprimé la classe d\'exemple. Tu peux la remettre à tout moment, avec ses crews fictifs (code 1234).</p><div class="actions"><button class="btn" data-action="demo-restore">Remettre la classe d\'exemple</button></div>') + '</div>' +
     '<div class="subcard"><h3 class="h3">Copier sur un autre iPad</h3><p>Les classes et le code prof sont gardés sur chaque tablette. Pour ne pas tout refaire : touche « Montrer le QR code des réglages » ici, puis sur l\'autre iPad ouvre l\'Espace prof (0000 la première fois), touche « Scanner un carnet » et vise ce QR code.</p>' +
       '<div class="actions"><button class="btn" data-action="cfg-share"' + (CLASSES.length ? '' : ' disabled') + '>Montrer le QR code des réglages</button></div>' +
       '<p class="small">Attention : les classes de l\'autre iPad sont remplacées par celles-ci.</p></div></section>';
@@ -1509,7 +1578,7 @@ function stopBattleTimer(){ if (battleTimer) { clearInterval(battleTimer); battl
 
 /* ---------- Hors ligne (version hébergée uniquement) ---------- */
 const OFFLINE_BUILD = true;
-const APP_VERSION = 'v14';
+const APP_VERSION = 'v15';
 const VIDEO_CACHE = 'cypher-videos-v1', FONT_CACHE = 'cypher-fonts-v1';
 const offline = {state:'checking', done:0, total:0, error:''};
 function allVideoPaths(){
@@ -2098,16 +2167,18 @@ const A = {
     askNewCode('Nouveau code de la classe ' + k.name + ' (4 chiffres)', code => { k.hash = codeHash(code); saveClasses(); render(); toast('Code de la classe ' + k.name + ' changé'); });
   },
   'cls-del'(el){
-    const k = CLASSES.find(x => x.id === el.dataset.id); if (!k || !prof.on) return; const n = classCrews(k.id).length;
-    showModal('<div class="modal card"><h2 class="h2">Supprimer la classe ' + esc(k.name) + ' ?</h2><p>Les élèves ne pourront plus l\'ouvrir.' + (n ? ' Ses ' + plural(n, 'crew', 'crews') + ' restent sur cette tablette, rangés dans « Autres (sans classe) ».' : '') + '</p><div class="actions"><button class="btn hot" data-action="cls-del-ok" data-id="' + esc(k.id) + '">Supprimer</button><button class="btn" data-action="close-modal">Annuler</button></div></div>');
+    const k = CLASSES.find(x => x.id === el.dataset.id); if (!k || !prof.on) return;
+    const list = classCrews(k.id), nd = list.filter(c => c.demo).length, n = list.length - nd;
+    showModal('<div class="modal card"><h2 class="h2">Supprimer la classe ' + esc(k.name) + ' ?</h2><p>Les élèves ne pourront plus l\'ouvrir.' + (nd ? ' Ses ' + plural(nd, 'crew fictif', 'crews fictifs') + ' ' + (nd > 1 ? 'seront effacés' : 'sera effacé') + '.' : '') + (n ? ' Ses ' + plural(n, 'crew', 'crews') + ' d\'élèves restent sur cette tablette, rangés dans « Autres (sans classe) ».' : '') + (k.id === DEMO_ID ? ' Tu pourras la remettre plus tard.' : '') + '</p><div class="actions"><button class="btn hot" data-action="cls-del-ok" data-id="' + esc(k.id) + '">Supprimer</button><button class="btn" data-action="close-modal">Annuler</button></div></div>');
   },
   'cls-del-ok'(el){
     const id = el.dataset.id; CLASSES = CLASSES.filter(k => k.id !== id); saveClasses();
-    Object.values(db.crews).forEach(c => { if (c.cls === id) c.cls = 'autre'; });
+    Object.values(db.crews).forEach(c => { if (c.cls === id) { if (c.demo) removeCrew(c.id); else c.cls = 'autre'; } });
     if (lock.cls === id) { lock = {cls:null, at:0}; saveLock(); }
     save(); closeModal(); render(); toast('Classe supprimée');
   },
   'cfg-share'(){ if (prof.on) shareConfig(); },
+  'demo-restore'(){ if (!prof.on) return; restoreDemo(); session.draft = null; render(); toast('Classe d\'exemple remise à zéro'); },
   'upd-check'(){ checkUpdate(); },
   'qr-export'(){ exportQr(); },
   'qr-next'(){ if (!qrShow) return; qrShow.i = (qrShow.i + 1) % qrShow.codes.length; paintQr(); },

@@ -27,7 +27,10 @@ Vidéos : elles sont dans le dossier "videos". Un fichier ne doit pas dépasser 
 Codes d'accès :
 - Espace prof : 0000 à la première connexion, puis l'app demande de choisir son propre code (4 chiffres).
   On peut le changer ensuite dans Espace prof > "Changer le code prof".
-- Classes : au départ, une classe "Exemple" (code 1234).
+- Classes : au départ, une classe "Exemple" (code 1234). Elle contient 2 crews fictifs
+  (Les Freezers, Soul Rockers) avec progression, chorées, passages, battles et bilans, pour découvrir l'app.
+  Espace prof > Classes > "Supprimer la classe d'exemple" l'efface avec ses crews fictifs.
+  "Remettre la classe d'exemple" la recrée à tout moment.
   Dans Espace prof > Classes : ajouter une classe (nom + code de 4 chiffres), changer son code,
   la renommer ou la supprimer.
 
