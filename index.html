@@ -988,7 +988,7 @@ function noCrew(){
 function viewGate(){
   return '<section class="hero"><p class="eyebrow">Cypher · Breakdance EPS</p><h1 class="h1">Qui est là ?</h1>' + count8() + '<p class="lead">Touche ta classe puis tape son code.</p></section>' +
   (CLASSES.length ? '' : '<p class="banner">Aucune classe pour l\'instant. Le prof les crée dans l\'Espace prof.</p>') +
-  '<div class="gate-grid">' + CLASSES.map(k => '<button class="gate-btn" data-action="gate-class" data-id="' + k.id + '"><b>' + esc(k.name) + '</b><small>' + plural(classCrews(k.id).length, 'crew', 'crews') + '</small></button>').join('') + '</div>' +
+  '<div class="gate-grid">' + CLASSES.map(k => '<button class="gate-btn" data-action="gate-class" data-id="' + k.id + '"><b>' + esc(k.name) + '</b><small>' + plural(classCrews(k.id).length, 'crew', 'crews') + (k.id === DEMO_ID && k.hash === DEFAULT_CLASSES[0].hash ? ' · démo, code 1234' : '') + '</small></button>').join('') + '</div>' +
   '<div class="actions"><button class="btn" data-action="gate-prof">' + icon('lock') + ' Espace prof</button></div>' + offlineCard() +
   credit();
 }
@@ -1578,7 +1578,7 @@ function stopBattleTimer(){ if (battleTimer) { clearInterval(battleTimer); battl
 
 /* ---------- Hors ligne (version hébergée uniquement) ---------- */
 const OFFLINE_BUILD = true;
-const APP_VERSION = 'v15';
+const APP_VERSION = 'v16';
 const VIDEO_CACHE = 'cypher-videos-v1', FONT_CACHE = 'cypher-fonts-v1';
 const offline = {state:'checking', done:0, total:0, error:''};
 function allVideoPaths(){
@@ -2130,7 +2130,7 @@ const A = {
   'close-modal'(){ closeModal(); },
   'gate-class'(el){
     const k = CLASSES.find(x => x.id === el.dataset.id); if (!k) return;
-    askCode('Code de la classe ' + k.name, 4, code => {
+    askCode('Code de la classe ' + k.name + (k.id === DEMO_ID && k.hash === DEFAULT_CLASSES[0].hash ? ' (démo : 1234)' : ''), 4, code => {
       if (codeHash(code) !== k.hash) return false;
       lock = {cls:k.id, at:Date.now()}; saveLock(); resetSession();
       const last = db.lastCrew[k.id]; db.activeCrew = last && db.crews[last] && db.crews[last].cls === k.id ? last : null; save();
